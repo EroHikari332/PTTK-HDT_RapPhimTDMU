@@ -1,49 +1,53 @@
 @echo off
-chcp 65001 >nul
 title UP CODE RAP TDMU LEN GITHUB
 cls
+
 echo ====================================================================
-echo        CÔNG CỤ ĐẨY TOÀN BỘ CODE RAP TDMU LÊN GITHUB TỰ ĐỘNG
+echo             DANG DAY TOAN BO CODE RAP TDMU LEN GITHUB
 echo ====================================================================
 echo.
 
+set "PATH=D:\Git\cmd;C:\Program Files\Git\cmd;%PATH%"
+
 where git >nul 2>nul
 if %errorlevel% neq 0 (
-    echo [!] Máy tính của bạn chưa cài đặt Git.
-    echo     Vui lòng tải và cài đặt Git tại: https://git-scm.com/download/win
-    echo     (Sau khi cài xong, mở lại file này để đẩy code)
+    echo [!] Khong tim thay Git. Vui long cai dat Git tai: https://git-scm.com
     echo.
     pause
     exit /b
 )
 
-echo [1/4] Kiểm tra Git: ĐÃ CÓ GIT!
+echo [1/3] Kiem tra Git: OK!
 echo.
-set /p REPO_URL="Nhập Link Repository GitHub của bạn (VD: https://github.com/username/RapTDMU.git): "
-if "%REPO_URL%"=="" (
-    echo [!] Chưa nhập link GitHub. Hủy thao tác!
-    pause
-    exit /b
-)
 
-echo.
-echo [2/4] Khởi tạo Git repository...
-if not exist ".git" (
-    git init
-    git branch -M main
-)
-
-echo [3/4] Đang thêm file và tạo commit...
+echo [2/3] Dang kiem tra file va cap nhat commit moi nhat...
+git branch -M main
+git remote remove origin >nul 2>nul
+git remote add origin https://github.com/EroHikari332/PTTK-HDT_RapPhimTDMU.git
 git add .
-git commit -m "feat: Cap nhat he thong dat ve RapTDMU, sua loi ma khuyen mai va gioi han 1 lan/tai khoan"
+git commit -m "feat: He thong dat ve Rap Phim TDMU - PTTK HDT" >nul 2>nul
 
-echo [4/4] Đang đẩy code lên GitHub...
-git remote remove origin 2>nul
-git remote add origin %REPO_URL%
+echo.
+echo [3/3] Dang day code len GitHub: https://github.com/EroHikari332/PTTK-HDT_RapPhimTDMU.git
+echo (Neu co cua so trinh duyet hien len, vui long chon 'Sign in with your browser' de xac thuc)
+echo.
+
 git push -u origin main --force
 
+if %errorlevel% equ 0 (
+    echo.
+    echo ====================================================================
+    echo [OK] DA DAY TOAN BO CODE LEN GITHUB THANH CONG!
+    echo Link repo: https://github.com/EroHikari332/PTTK-HDT_RapPhimTDMU
+    echo ====================================================================
+) else (
+    echo.
+    echo ====================================================================
+    echo [!] Neu gap loi xac thuc, ban co the dang nhap bang cach:
+    echo     1. Chon 'Sign in with your browser' tren cua so popup Git
+    echo     2. Hoac dung Personal Access Token (PAT) cua GitHub
+    echo ====================================================================
+)
+
 echo.
-echo ====================================================================
-echo [OK] ĐÃ ĐẨY CODE LÊN GITHUB THÀNH CÔNG!
-echo ====================================================================
 pause
