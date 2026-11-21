@@ -92,10 +92,26 @@ const server = http.createServer((req, res) => {
   });
 });
 
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.log('================================================================');
+    console.log(`[THONG BAO] Cong ${PORT} da co may chu dang chay san!`);
+    console.log(`Ban co the truy cap ngay vao he thong tai:`);
+    console.log(`   * Trang Khach Hang:  http://localhost:${PORT}/index.html`);
+    console.log(`   * Trang Nhan Vien:   http://localhost:${PORT}/nhanvien.html`);
+    console.log(`   * Trang Quan Ly:     http://localhost:${PORT}/quanly.html`);
+    console.log('================================================================');
+    process.exit(0);
+  } else {
+    console.error('[LOI MAY CHU]:', err);
+    process.exit(1);
+  }
+});
+
 server.listen(PORT, () => {
   console.log('================================================================');
-  console.log('   RẠP CHIẾU PHIM TDMU - HỆ THỐNG ĐẶT VÉ TRỰC TUYẾN 2026');
-  console.log('   Trường Đại học Thủ Dầu Một - Nhóm Đồ Án Hướng Đối Tượng');
+  console.log('   RAP CHIEU PHIM TDMU - HE THONG DAT VE TRUC TUYEN 2026');
+  console.log('   Truong Dai hoc Thu Dau Mot - Nhom Do An Huong Doi Tuong');
   console.log('================================================================');
   console.log(`[OK] May chu dang chay tai dia chi:`);
   console.log(`   * Trang Khach Hang:  http://localhost:${PORT}/index.html`);
