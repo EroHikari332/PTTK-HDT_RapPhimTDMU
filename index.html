@@ -1,0 +1,1866 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RẠP CHIẾU PHIM TDMU - Đặt Vé Trực Tuyến</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white page-cinema text-slate-100">
+
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="site-header sticky top-0 z-50 px-4 lg:px-8 py-3.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- LOGO -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="goToHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/30">
+          <i class="fa-solid fa-film text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            RAP PHIM TDMU
+          </h1>
+          <p class="text-[11px] text-slate-400 font-medium">Đại học Thủ Dầu Một</p>
+        </div>
+      </div>
+
+      <!-- THANH ĐIỀU HƯỚNG TRANG CHỦ / PHIM / VÉ CỦA TÔI -->
+      <nav class="flex items-center space-x-2 bg-[#121c3b] px-3 py-1.5 rounded-full border border-slate-700/60 text-xs">
+        <button onclick="goToHome()" id="navHomeBtn" class="px-3.5 py-1.5 rounded-full text-blue-400 font-bold bg-blue-600/20 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-house"></i>
+          <span>Trang chủ</span>
+        </button>
+        <button onclick="openSearchPage({})" id="navMovieBtn" class="px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition flex items-center gap-1.5">
+          <i class="fa-solid fa-clapperboard"></i>
+          <span>Phim</span>
+        </button>
+        <button onclick="openMyTicketsModal()" id="navTicketBtn" class="px-3.5 py-1.5 rounded-full text-amber-400 hover:text-amber-300 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Vé Của Tôi</span>
+        </button>
+      </nav>
+
+      <!-- KHU VỰC ĐĂNG NHẬP / TÀI KHOẢN (ĐÃ XÓA NÚT ĐỔI VAI TRÒ) -->
+      <div class="flex items-center space-x-3 text-sm">
+        <div class="hidden md:flex items-center space-x-2 bg-[#172346] px-3 py-1.5 rounded-full border border-slate-700/60 text-slate-200 text-xs">
+          <i class="fa-solid fa-location-dot text-blue-400"></i>
+          <span>TDMU Cơ sở chính (Hòa Phú)</span>
+        </div>
+
+        <!-- Khung user nếu đã đăng nhập -->
+        <div id="navUserLoggedIn" class="hidden flex items-center space-x-2">
+          <!-- Pill tài khoản (Bấm vào cả nút để bật/tắt menu) -->
+          <div class="relative">
+            <button type="button" onclick="toggleUserDropdown(event)" class="flex items-center space-x-2.5 bg-[#172346] hover:bg-[#1e2e5c] pl-2 pr-3.5 py-1.5 rounded-full border border-slate-600/80 transition cursor-pointer text-left shadow-md">
+              <div id="userAvatarText" class="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white shadow">
+                D
+              </div>
+              <div class="text-left hidden sm:block">
+                <p id="topUserName" class="text-xs font-bold text-white leading-tight">Nguyễn Mạnh Dũng</p>
+                <p id="topUserRole" class="text-[10px] text-blue-400 leading-tight">Khách hàng</p>
+              </div>
+              <i class="fa-solid fa-chevron-down text-slate-400 text-xs ml-1"></i>
+            </button>
+
+            <!-- Dropdown Menu: Mở khi click và giữ nguyên, không sợ bị trượt chuột -->
+            <div id="userDropdownMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-56 bg-[#121c3b] border border-slate-600 rounded-2xl shadow-2xl p-2 z-50">
+              <div class="p-2 border-b border-slate-700 mb-1">
+                <p id="menuDropdownName" class="text-xs font-bold text-white">Tài khoản</p>
+                <p id="menuDropdownEmail" class="text-[11px] text-slate-400 truncate">email@tdmu.edu.vn</p>
+              </div>
+              <button onclick="openProfileModal(); closeUserDropdown();" class="w-full text-left px-3 py-2.5 text-xs hover:bg-slate-700/60 rounded-xl text-slate-200 flex items-center gap-2.5 transition font-medium">
+                <i class="fa-solid fa-user-pen text-blue-400 w-4 text-center"></i>
+                <span>Thông tin cá nhân</span>
+              </button>
+              <button onclick="openMyTicketsModal(); closeUserDropdown();" class="w-full text-left px-3 py-2.5 text-xs hover:bg-slate-700/60 rounded-xl text-slate-200 flex items-center gap-2.5 transition font-medium">
+                <i class="fa-solid fa-receipt text-amber-400 w-4 text-center"></i>
+                <span>Vé của tôi</span>
+              </button>
+              <div class="border-t border-slate-700 my-1"></div>
+              <button onclick="handleLogout()" class="w-full text-left px-3 py-2.5 text-xs hover:bg-red-600/20 text-red-400 rounded-xl flex items-center gap-2.5 transition font-bold">
+                <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nút Đăng xuất nhanh 1-click trực tiếp ngay cạnh bên -->
+          <button onclick="handleLogout()" title="Đăng xuất nhanh" class="px-3 py-1.5 bg-red-600/80 hover:bg-red-600 text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden md:inline">Đăng xuất</span>
+          </button>
+        </div>
+
+        <!-- Nút Đăng nhập & Đăng ký khi CHƯA đăng nhập -->
+        <div id="navGuestBtns" class="flex items-center space-x-2">
+          <button id="navBtnLogin" onclick="openLoginModal()" class="text-xs bg-blue-600 hover:bg-blue-500 text-white font-bold px-3.5 py-1.5 rounded-full shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Đăng nhập</span>
+          </button>
+          <button id="navBtnRegister" onclick="openRegisterModal()" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold px-3 py-1.5 rounded-full transition hidden sm:inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Đăng ký</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ================= NỘI DUNG CHÍNH (ĐẶT VÉ ONLINE) ================= -->
+  <main class="max-w-7xl mx-auto px-4 lg:px-8 py-6 w-full flex-grow">
+
+    <!-- ===== TRANG CHỦ: BANNER, CÁC HÀNG PHIM, THỂ LOẠI ===== -->
+    <section id="viewMovieList" class="space-y-12">
+
+      <!-- Banner phim nổi bật -->
+      <div id="heroSlider" class="hero" role="region" aria-roledescription="carousel" aria-label="Phim nổi bật">
+        <div id="heroSlides"></div>
+        <div class="hero-controls">
+          <button type="button" class="hero-arrow" onclick="goHero(heroIndex - 1)" aria-label="Phim trước"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+          <div id="heroDots" class="flex items-center gap-2"></div>
+          <button type="button" class="hero-arrow" onclick="goHero(heroIndex + 1)" aria-label="Phim tiếp theo"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+        </div>
+      </div>
+
+      <!-- Ưu đãi -->
+      <div class="promo-strip">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-graduation-cap"></i>
+          </div>
+          <div>
+            <p class="font-extrabold text-white">Sinh viên TDMU được giảm 10% mỗi vé</p>
+            <p class="text-sm text-slate-300">Đăng ký tài khoản kèm MSSV, rồi nhập mã khi thanh toán.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="promo-code">SVTDMU10</span>
+          <span class="text-sm text-slate-300">Combo bắp nước từ <strong class="text-white">55.000 đ</strong></span>
+        </div>
+      </div>
+
+      <!-- Đang chiếu -->
+      <div>
+        <div class="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="section-title">Phim đang chiếu</h2>
+            <p id="countNow" class="text-sm text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="link-more mr-2" onclick="openSearchPage({ status: 'DangChieu' })">Xem tất cả</button>
+            <button type="button" class="row-arrow" onclick="scrollRow('rowNow', -1)" aria-label="Cuộn sang trái"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+            <button type="button" class="row-arrow" onclick="scrollRow('rowNow', 1)" aria-label="Cuộn sang phải"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+          </div>
+        </div>
+        <div id="rowNow" class="row-scroll"></div>
+      </div>
+
+      <!-- Được đánh giá cao -->
+      <div>
+        <div class="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="section-title">Được đánh giá cao nhất</h2>
+            <p class="text-sm text-slate-400 mt-0.5">10 phim có điểm cao nhất tại rạp</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="link-more mr-2" onclick="openSearchPage({ sort: 'score' })">Xem tất cả</button>
+            <button type="button" class="row-arrow" onclick="scrollRow('rowTop', -1)" aria-label="Cuộn sang trái"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+            <button type="button" class="row-arrow" onclick="scrollRow('rowTop', 1)" aria-label="Cuộn sang phải"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+          </div>
+        </div>
+        <div id="rowTop" class="row-scroll"></div>
+      </div>
+
+      <!-- Sắp chiếu -->
+      <div>
+        <div class="flex items-end justify-between gap-3 mb-4">
+          <div>
+            <h2 class="section-title">Phim sắp chiếu</h2>
+            <p id="countSoon" class="text-sm text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="link-more mr-2" onclick="openSearchPage({ status: 'SapChieu' })">Xem tất cả</button>
+            <button type="button" class="row-arrow" onclick="scrollRow('rowSoon', -1)" aria-label="Cuộn sang trái"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+            <button type="button" class="row-arrow" onclick="scrollRow('rowSoon', 1)" aria-label="Cuộn sang phải"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+          </div>
+        </div>
+        <div id="rowSoon" class="row-scroll"></div>
+      </div>
+
+      <!-- Thể loại -->
+      <div>
+        <h2 class="section-title mb-4">Chọn phim theo thể loại</h2>
+        <div id="genreTiles" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+      </div>
+
+    </section>
+
+    <!-- ===== TRANG TÌM KIẾM PHIM (CÓ BỘ LỌC) ===== -->
+    <section id="viewSearch" class="hidden space-y-6">
+
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-black text-white tracking-tight">Tìm phim</h2>
+          <p class="text-sm text-slate-400 mt-1">Gõ tên phim, đạo diễn hoặc diễn viên. Có thể gõ không dấu, ví dụ “mat biec”.</p>
+        </div>
+        <div class="relative max-w-3xl">
+          <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="search" id="sfQuery" class="search-input" autocomplete="off"
+                 placeholder="Tên phim, đạo diễn, diễn viên..." oninput="onSearchQuery(this.value)" aria-label="Tìm phim" />
+          <button type="button" id="sfClear" onclick="clearSearchQuery()" class="hidden absolute inset-y-0 right-0 pr-4 text-slate-400 hover:text-white" aria-label="Xóa nội dung tìm kiếm">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" onclick="toggleFilterPanel()" class="lg:hidden btn-ghost !py-2.5 !text-sm" aria-controls="filterPanel">
+        <i class="fa-solid fa-sliders"></i> Bộ lọc <span id="filterBadge" class="hidden px-2 py-0.5 rounded-full bg-blue-600 text-[11px]"></span>
+      </button>
+
+      <div class="grid lg:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">
+
+        <aside id="filterPanel" class="filter-panel hidden lg:block" aria-label="Bộ lọc phim">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-extrabold text-white"><i class="fa-solid fa-sliders text-blue-400 mr-2"></i>Bộ lọc</h3>
+            <button type="button" onclick="resetFilters()" class="text-xs font-bold text-blue-400 hover:text-blue-300">Xóa bộ lọc</button>
+          </div>
+          <div class="filter-group"><p class="filter-group-title">Trạng thái</p><div id="fgStatus" class="flex flex-wrap gap-2"></div></div>
+          <div class="filter-group"><p class="filter-group-title">Thể loại <span class="font-normal text-slate-400">(chọn nhiều)</span></p><div id="fgGenres" class="flex flex-wrap gap-2"></div></div>
+          <div class="filter-group">
+            <p class="filter-group-title">Độ tuổi</p>
+            <div id="fgAges" class="flex flex-wrap gap-2"></div>
+            <p class="text-[11px] text-slate-500 mt-2 leading-relaxed">P: mọi lứa tuổi. T13, T16, T18: từ 13, 16, 18 tuổi trở lên.</p>
+          </div>
+          <div class="filter-group"><p class="filter-group-title">Thời lượng</p><div id="fgDuration" class="flex flex-wrap gap-2"></div></div>
+          <div class="filter-group"><p class="filter-group-title">Quốc gia</p><div id="fgCountry" class="flex flex-wrap gap-2"></div></div>
+          <div class="filter-group"><p class="filter-group-title">Điểm đánh giá</p><div id="fgScore" class="flex flex-wrap gap-2"></div></div>
+        </aside>
+
+        <div class="min-w-0 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p id="resultCount" class="text-sm font-bold text-white" aria-live="polite"></p>
+            <label class="flex items-center gap-2 text-sm text-slate-400">
+              Sắp xếp
+              <select id="sfSort" class="sort-select" onchange="setSort(this.value)">
+                <option value="featured">Nổi bật</option>
+                <option value="new">Mới khởi chiếu</option>
+                <option value="score">Điểm cao nhất</option>
+                <option value="name">Tên A đến Z</option>
+                <option value="long">Thời lượng dài nhất</option>
+              </select>
+            </label>
+          </div>
+          <div id="activeFilters" class="flex flex-wrap gap-2"></div>
+          <div id="searchGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-8"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BƯỚC 2: CHI TIẾT PHIM & CHỌN SUẤT CHIẾU -->
+    <section id="viewShowtimes" class="hidden space-y-6">
+      <div class="flex items-center space-x-3">
+        <button onclick="goBackToList()" class="px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách phim
+        </button>
+      </div>
+
+      <div class="detail-hero">
+        <div id="detailBackdrop" class="hero-bg"></div>
+        <div class="hero-shade"></div>
+        <div class="relative z-10 flex flex-col md:flex-row gap-8 p-6 md:p-10">
+          <img id="detailMoviePoster" src="" alt="Poster phim" class="detail-poster self-center md:self-start" />
+          <div class="space-y-4 flex-grow min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="detailMovieStatus" class="status-pill is-now">Đang chiếu</span>
+              <span id="detailMovieAge" class="age-badge age-T13">T13</span>
+              <span id="detailMovieScore" class="score-badge hidden"></span>
+              <span id="detailMovieDuration" class="info-chip"><i class="fa-regular fa-clock"></i> 110 phút</span>
+            </div>
+            <h2 id="detailMovieTitle" class="text-3xl md:text-4xl font-black text-white tracking-tight leading-tight">Tên phim</h2>
+            <div id="detailMovieGenres" class="flex flex-wrap gap-2"></div>
+            <p id="detailMovieDesc" class="text-sm md:text-base text-slate-300 leading-relaxed max-w-3xl">Mô tả phim...</p>
+            <dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm max-w-3xl pt-2">
+              <div><dt class="text-slate-400 text-xs">Đạo diễn</dt><dd id="detailMovieDirector" class="text-white font-semibold"></dd></div>
+              <div><dt class="text-slate-400 text-xs">Quốc gia</dt><dd id="detailMovieCountry" class="text-white font-semibold"></dd></div>
+              <div class="sm:col-span-2"><dt class="text-slate-400 text-xs">Diễn viên</dt><dd id="detailMovieCast" class="text-white font-semibold"></dd></div>
+              <div><dt class="text-slate-400 text-xs">Khởi chiếu</dt><dd id="detailMovieRelease" class="text-white font-semibold"></dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card p-6 md:p-8">
+        <h3 class="text-lg font-extrabold text-white mb-1 flex items-center gap-2">
+          <i class="fa-solid fa-calendar-check text-blue-400"></i> Chọn suất chiếu
+        </h3>
+        <p id="showtimeHint" class="text-sm text-slate-400 mb-5">Bấm vào giờ chiếu để chọn ghế.</p>
+        <div id="showtimeListContainer" class="flex flex-wrap gap-3">
+          <!-- Render động suất chiếu -->
+        </div>
+      </div>
+    </section>
+
+    <!-- BƯỚC 3: CHỌN GHẾ (40 GHẾ: A-B THƯỜNG, C-E VIP - KHÔNG CÓ GHẾ ĐÔI!) -->
+    <section id="viewSeatBooking" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button onclick="goToStepShowtimes()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left"></i> Quay lại chọn suất
+        </button>
+        <div class="text-right">
+          <span id="seatScreenMovieTitle" class="text-xs font-bold text-white">Phim</span>
+          <p id="seatScreenRoomTitle" class="text-[11px] text-slate-400">Phòng 01 | 09:30</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Cột sơ đồ ghế -->
+        <div class="lg:col-span-8 bg-[#121c3b] border border-slate-700/70 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+          <div>
+            <div class="screen-bar">
+              <span class="text-xs font-bold text-blue-200 tracking-[0.2em]">MÀN HÌNH CHIẾU</span>
+            </div>
+
+            <!-- Ma trận 40 ghế (5 hàng A-E, 8 cột 1-8) -->
+            <div class="flex justify-center mb-6 overflow-x-auto py-2">
+              <div id="customerSeatMatrix" class="grid grid-cols-8 gap-2 min-w-[320px]">
+                <!-- Load động 40 ghế -->
+              </div>
+            </div>
+
+            <!-- Chú thích ghế (Tuyệt đối không có ghế đôi) -->
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300 pt-3 border-t border-slate-700/60">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-[#1e293b] border border-slate-500 inline-block"></span>
+                <span>Thường (A-B: 60k)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-amber-500 inline-block"></span>
+                <span class="text-amber-300 font-bold">VIP (C-E: 90k)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-blue-600 inline-block"></span>
+                <span class="text-blue-300 font-bold">Đang chọn</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-red-600/80 inline-block"></span>
+                <span class="text-red-400">Đã bán</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 p-3 bg-[#172346] rounded-xl text-xs flex justify-between items-center">
+            <span>Ghế đã chọn: <strong id="customerSelectedSeatsTxt" class="text-amber-400 font-bold">Chưa chọn</strong></span>
+            <span id="customerSeatMoneyTxt" class="text-white font-bold text-sm">0 đ</span>
+          </div>
+        </div>
+
+        <!-- Cột tóm tắt & Combo bắp nước & Thanh toán -->
+        <div class="lg:col-span-4 space-y-5">
+          
+          <!-- Combo bắp nước (Hiển thị đầy đủ tên, không undefined) -->
+          <div class="bg-[#121c3b] border border-slate-700/70 rounded-2xl p-5 shadow-lg">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+              <i class="fa-solid fa-bowl-food text-amber-400"></i> Combo Bắp & Nước
+            </h3>
+            <div id="customerComboList" class="space-y-3">
+              <!-- Render động -->
+            </div>
+          </div>
+
+          <!-- Nhập mã giảm giá SV -->
+          <div class="bg-[#121c3b] border border-slate-700/70 rounded-2xl p-5 shadow-lg space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-tags text-emerald-400"></i> Mã Khuyến Mãi
+            </h3>
+            <div class="flex gap-2">
+              <input type="text" id="custVoucherInput" onkeydown="if(event.key==='Enter'){event.preventDefault();custApplyVoucher();}" placeholder="Nhập mã khuyến mãi (VD: SVTDMU10)..." class="flex-grow bg-[#172346] border border-slate-600 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500 uppercase font-mono" />
+              <button onclick="custApplyVoucher()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs transition">
+                Áp dụng
+              </button>
+            </div>
+            <p id="custVoucherMsg" class="text-[11px]"></p>
+
+            <!-- Tóm tắt thanh toán -->
+            <div class="space-y-1.5 text-xs text-slate-300 border-t border-slate-700/60 pt-3">
+              <div class="flex justify-between">
+                <span>Tiền vé:</span>
+                <span id="custBillSeatMoney" class="font-bold text-white">0 đ</span>
+              </div>
+              <div class="flex justify-between">
+                <span>Tiền combo:</span>
+                <span id="custBillComboMoney" class="font-bold text-white">0 đ</span>
+              </div>
+              <div class="flex justify-between text-emerald-400">
+                <span id="custBillDiscountLabel">Giảm giá:</span>
+                <span id="custBillDiscountMoney">-0 đ</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold text-amber-400 pt-2 border-t border-slate-700">
+                <span>TỔNG CỘNG:</span>
+                <span id="custBillTotalMoney">0 đ</span>
+              </div>
+            </div>
+
+            <!-- Nút tiếp tục sang thanh toán online -->
+            <button onclick="goToOnlinePayment()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
+              <span>TIẾP TỤC THANH TOÁN ONLINE</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- BƯỚC 4: THANH TOÁN ONLINE QUA MÃ QR VIETQR -->
+    <section id="viewPaymentOnline" class="hidden space-y-6">
+      <div class="max-w-xl mx-auto bg-[#121c3b] border border-slate-700 rounded-3xl p-6 md:p-8 shadow-2xl text-center space-y-4">
+        
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+          <button onclick="backToSeatBooking()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại
+          </button>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Thanh Toán Chuyển Khoản VietQR</h3>
+          <span class="w-10"></span>
+        </div>
+
+        <div class="p-3 bg-[#172346] rounded-xl text-left text-xs space-y-1.5 text-slate-300">
+          <p><strong>Phim:</strong> <span id="payPhimTitle" class="text-white font-bold">Đất Rừng Phương Nam</span></p>
+          <p><strong>Suất chiếu:</strong> <span id="paySuatTitle" class="text-white">09:30 | Phòng 01</span></p>
+          <p><strong>Ghế:</strong> <span id="paySeatList" class="text-amber-400 font-bold">A1, A2</span></p>
+          <p><strong>Số tiền cần thanh toán:</strong> <span id="payTotalAmount" class="text-emerald-400 font-extrabold text-sm">120.000 đ</span></p>
+        </div>
+
+        <!-- MÃ QR THANH TOÁN VIETQR ONLINE -->
+        <div class="p-4 bg-white rounded-2xl inline-block shadow-lg mx-auto">
+          <img id="onlineVietQRImg" src="" alt="VietQR" class="w-48 h-48 object-contain" />
+        </div>
+
+        <div class="space-y-1 text-xs text-slate-300">
+          <p class="font-bold text-white flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-mobile-screen-button text-blue-400"></i>
+            Mở App Ngân hàng bất kỳ để Quét mã VietQR
+          </p>
+          <p class="text-[11px] text-slate-400">Hệ thống sẽ tự động kích hoạt vé ngay khi nhận được thanh toán.</p>
+        </div>
+
+        <!-- Nút xác nhận thanh toán thành công -->
+        <button onclick="custConfirmPayment()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-circle-check text-base"></i>
+          <span>TÔI ĐÃ CHUYỂN KHOẢN XONG - XUẤT VÉ</span>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- BƯỚC 5: ĐẶT VÉ THÀNH CÔNG & XUẤT MÃ QR VÉ -->
+    <section id="viewSuccessTicket" class="hidden space-y-6">
+      <div class="max-w-md mx-auto bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl text-center space-y-4">
+        
+        <div class="w-14 h-14 rounded-full bg-emerald-600/20 text-emerald-400 flex items-center justify-center text-3xl mx-auto shadow-inner">
+          <i class="fa-solid fa-check"></i>
+        </div>
+
+        <div>
+          <h2 class="text-lg font-extrabold text-white">ĐẶT VÉ THÀNH CÔNG!</h2>
+          <p class="text-xs text-slate-400 mt-1">Cảm ơn bạn đã lựa chọn xem phim tại Rạp TDMU</p>
+        </div>
+
+        <!-- THẺ VÉ XEM PHIM CÓ MÃ QR THẬT ĐỂ SOÁT VÉ -->
+        <div class="bg-white text-slate-900 rounded-2xl p-5 text-left border-2 border-dashed border-gray-400 shadow-lg space-y-2 text-xs">
+          <div class="flex justify-between items-center border-b border-gray-300 pb-2">
+            <span class="font-extrabold text-red-600 uppercase">RẠP PHIM TDMU</span>
+            <span id="succTicketCode" class="font-mono font-bold bg-gray-200 px-2 py-0.5 rounded">TDMU-000000</span>
+          </div>
+
+          <p><strong>Phim:</strong> <span id="succPhimTitle" class="font-bold text-red-700">Đất Rừng Phương Nam</span></p>
+          <div class="grid grid-cols-2 gap-1 bg-gray-100 p-2 rounded text-[11px]">
+            <p><strong>Phòng:</strong> <span id="succRoom">Phòng 01</span></p>
+            <p><strong>Suất:</strong> <span id="succTime">09:30</span></p>
+            <p class="col-span-2"><strong>Ghế:</strong> <span id="succSeats" class="font-bold text-red-600 text-sm">C3, C4</span></p>
+          </div>
+          <p><strong>Tổng thanh toán:</strong> <span id="succMoney" class="font-extrabold text-red-600">180.000 đ</span></p>
+
+          <!-- Ảnh mã QR Code vé quét được thật -->
+          <div class="pt-3 border-t border-dashed border-gray-300 text-center">
+            <p class="text-[10px] font-bold text-gray-600 mb-1">MÃ QR CHECK-IN PHÒNG CHIẾU:</p>
+            <div class="flex justify-center">
+              <img id="succQRCodeImg" src="" alt="Mã QR Vé" class="w-36 h-36 border border-gray-300 rounded-lg p-1 bg-white shadow-sm" />
+            </div>
+            <p id="succQRCodeTxt" class="text-[10px] font-mono text-gray-500 mt-1">QR_CODE</p>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="goToHome()" class="flex-grow py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition">
+            Về Trang Chủ
+          </button>
+          <button onclick="openMyTicketsModal()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition">
+            Xem Vé Của Tôi
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-[#0e1738] border-t border-slate-800 py-6 px-4 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <p class="font-bold text-white text-sm">RẠP CHIẾU PHIM TDMU CINEMA</p>
+        <p class="text-slate-400 mt-0.5">Trường Đại học Thủ Dầu Một - 6 Trần Văn Ơn, Phú Hòa, Thủ Dầu Một, Bình Dương</p>
+      </div>
+      <p class="text-slate-500">Đồ án môn Phân Tích Thiết Kế Hướng Đối Tượng - Nhóm tác giả: Phong, Phúc, Dũng</p>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: VÉ CỦA TÔI ================= -->
+  <div id="myTicketsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl relative max-h-[90vh] flex flex-col justify-between">
+      <div>
+        <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+          <div>
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-receipt text-amber-400"></i> Lịch Sử Vé Xem Phim Của Tôi
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Danh sách các vé đã đặt theo tài khoản đang đăng nhập</p>
+          </div>
+          <button onclick="closeMyTicketsModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <div id="myTicketListContainer" class="space-y-3 overflow-y-auto max-h-[60vh] pr-1">
+          <!-- Render danh sách vé của user -->
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-700 flex justify-between items-center">
+        <span class="text-xs text-slate-400"><i class="fa-solid fa-circle-info text-blue-400"></i> Bấm "Xem chi tiết" để hiển thị mã QR soát vé đầy đủ</span>
+        <button onclick="closeMyTicketsModal()" class="px-5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition">
+          Đóng
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHI TIẾT VÉ -->
+  <div id="ticketDetailModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-ticket text-amber-400"></i> Thông Tin Chi Tiết Vé Đã Đặt
+        </h3>
+        <button onclick="closeTicketDetailModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="ticketDetailContent" class="space-y-3 text-xs"></div>
+      <div class="pt-3 border-t border-slate-700 flex justify-between items-center mt-3">
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-print"></i> In vé
+        </button>
+        <button onclick="closeTicketDetailModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ĐĂNG NHẬP (CHUYỂN TRANG THEO VAI TRÒ) ================= -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-sm w-full bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl relative space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-right-to-bracket text-blue-500"></i> Đăng Nhập Hệ Thống
+        </h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Email đăng nhập:</label>
+          <input type="email" id="loginEmailInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="VD: khachhang@tdmu.edu.vn" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Mật khẩu:</label>
+          <input type="password" id="loginPasswordInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" value="123456" />
+        </div>
+
+        <p id="loginErrorMsg" class="text-red-400 text-[11px] font-bold"></p>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-xs transition shadow-lg shadow-blue-600/30">
+          ĐĂNG NHẬP
+        </button>
+
+        <div class="text-center pt-2 border-t border-slate-700">
+          <span class="text-slate-400 text-[11px]">Chưa có tài khoản? </span>
+          <button type="button" onclick="switchToRegisterModal()" class="text-blue-400 hover:underline font-bold text-[11px]">Đăng ký ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ĐĂNG KÝ TÀI KHOẢN MỚI ================= -->
+  <div id="registerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl relative space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-plus text-emerald-500"></i> Đăng Ký Tài Khoản Khách Hàng
+        </h3>
+        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleRegisterSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Họ và tên:</label>
+          <input type="text" id="regNameInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="VD: Nguyễn Văn A" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Email:</label>
+            <input type="email" id="regEmailInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="email@tdmu.edu.vn" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Số điện thoại:</label>
+            <input type="tel" id="regPhoneInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="0912345678" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Mã số sinh viên (MSSV - tùy chọn):</label>
+          <input type="text" id="regMssvInput" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500 font-mono" placeholder="Nhập MSSV để được giảm 10% khi đặt vé" />
+          <p class="text-[10px] text-amber-400 mt-0.5">* Có MSSV sẽ được áp dụng mã SVTDMU10 giảm 10% vé!</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Mật khẩu:</label>
+            <input type="password" id="regPasswordInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="Tối thiểu 6 ký tự" />
+          </div>
+          <div>
+            <label class="block text-slate-300 font-bold mb-1">Nhập lại MK:</label>
+            <input type="password" id="regPasswordConfirmInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs transition shadow-lg shadow-emerald-600/30">
+          HOÀN TẤT ĐĂNG KÝ
+        </button>
+
+        <div class="text-center pt-2 border-t border-slate-700">
+          <span class="text-slate-400 text-[11px]">Đã có tài khoản? </span>
+          <button type="button" onclick="switchToLoginModal()" class="text-blue-400 hover:underline font-bold text-[11px]">Đăng nhập</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: THÔNG TIN CÁ NHÂN & SỬA THÔNG TIN ================= -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl relative space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-pen text-blue-400"></i> Thông Tin Cá Nhân
+        </h3>
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleUpdateProfile(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">Email đăng nhập (Cố định):</label>
+          <input type="email" id="profEmail" disabled class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-400 cursor-not-allowed" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Họ và tên:</label>
+          <input type="text" id="profName" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Số điện thoại:</label>
+          <input type="tel" id="profPhone" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Mã số sinh viên (MSSV):</label>
+          <input type="text" id="profMssv" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500 font-mono" placeholder="Nhập MSSV TDMU..." />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Đổi mật khẩu mới (Bỏ trống nếu không đổi):</label>
+          <input type="password" id="profNewPass" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="Mật khẩu mới..." />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-700">
+          <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-300 hover:text-white">Đóng</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">Lưu Thay Đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- NẠP DATABASE DÙNG CHUNG -->
+  <script src="js/database.js"></script>
+
+  <!-- LOGIC JAVASCRIPT KHÁCH HÀNG -->
+  <script>
+    'use strict';
+
+    let currentMovie = null;
+    let currentSuat = null;
+    let selectedSeats = [];
+    let comboQuantities = {};
+    let appliedVoucher = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateAuthUI();
+      renderMovieList();
+      loadCombos();
+
+      // Dừng chuyển banner khi rê chuột / focus vào banner
+      const hero = document.getElementById('heroSlider');
+      hero.addEventListener('mouseenter', stopHeroTimer);
+      hero.addEventListener('mouseleave', () => { if (!document.getElementById('viewMovieList').classList.contains('hidden')) startHeroTimer(); });
+      hero.addEventListener('focusin', stopHeroTimer);
+      hero.addEventListener('focusout', startHeroTimer);
+
+      // Mở thẳng trang tìm kiếm nếu địa chỉ có #phim
+      if (location.hash.startsWith('#phim')) openSearchPage();
+    });
+
+    // Cập nhật trạng thái đăng nhập trên giao diện
+    function updateAuthUI() {
+      const user = DataStore.getCurrentUser();
+      const loggedInBox = document.getElementById('navUserLoggedIn');
+      const guestBox = document.getElementById('navGuestBtns');
+
+      if (user) {
+        loggedInBox.classList.remove('hidden');
+        guestBox.classList.add('hidden');
+        document.getElementById('topUserName').innerText = user.ho_ten || user.email;
+        document.getElementById('topUserRole').innerText = user.vai_tro === 'QuanLy' ? 'Quản lý' : (user.vai_tro === 'NhanVien' ? 'Nhân viên' : 'Khách hàng');
+        document.getElementById('userAvatarText').innerText = (user.ho_ten || user.email || 'U')[0].toUpperCase();
+        if (document.getElementById('menuDropdownName')) {
+          document.getElementById('menuDropdownName').innerText = user.ho_ten || 'Tài khoản';
+          document.getElementById('menuDropdownEmail').innerText = user.email || '';
+        }
+      } else {
+        loggedInBox.classList.add('hidden');
+        guestBox.classList.remove('hidden');
+      }
+    }
+
+    function toggleUserDropdown(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function closeUserDropdown() {
+      const menu = document.getElementById('userDropdownMenu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    // Đóng menu khi click bất kỳ đâu bên ngoài
+    document.addEventListener('click', () => {
+      closeUserDropdown();
+    });
+
+    // ==========================================================
+    // TIỆN ÍCH CHUNG
+    // ==========================================================
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    // Bỏ dấu tiếng Việt để tìm "mat biec" ra "Mắt Biếc"
+    function normText(s) {
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    }
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+    }
+    function ageClass(a) { return 'age-' + String(a || 'P').toUpperCase(); }
+
+    const GENRE_ICONS = { 1: 'fa-explosion', 2: 'fa-face-laugh-beam', 3: 'fa-ghost', 4: 'fa-heart', 5: 'fa-hat-wizard', 6: 'fa-rocket', 7: 'fa-brain', 8: 'fa-people-roof' };
+
+    // ==========================================================
+    // ĐIỀU HƯỚNG CÁC VIEW
+    // ==========================================================
+    const NAV_ON  = 'px-3.5 py-1.5 rounded-full text-blue-400 font-bold bg-blue-600/20 transition flex items-center gap-1.5';
+    const NAV_OFF = 'px-3.5 py-1.5 rounded-full text-slate-300 hover:text-white transition flex items-center gap-1.5';
+    const ALL_VIEWS = ['viewMovieList', 'viewSearch', 'viewShowtimes', 'viewSeatBooking', 'viewPaymentOnline', 'viewSuccessTicket'];
+    let lastListView = 'viewMovieList';
+
+    function showView(viewId) {
+      ALL_VIEWS.forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+      document.getElementById(viewId).classList.remove('hidden');
+
+      // Tô sáng nút điều hướng đúng với trang đang xem
+      const home = document.getElementById('navHomeBtn');
+      const movie = document.getElementById('navMovieBtn');
+      if (viewId === 'viewMovieList') { home.className = NAV_ON; movie.className = NAV_OFF; }
+      else if (viewId === 'viewSearch') { home.className = NAV_OFF; movie.className = NAV_ON; }
+      else { home.className = NAV_OFF; movie.className = NAV_OFF; }
+
+      if (viewId === 'viewMovieList' || viewId === 'viewSearch') lastListView = viewId;
+      if (viewId === 'viewMovieList') startHeroTimer(); else stopHeroTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToHome() {
+      showView('viewMovieList');
+      if (location.hash.startsWith('#phim')) {
+        try { history.pushState(null, '', location.href.split('#')[0]); } catch (e) {}
+      }
+    }
+
+    // Giữ tên cũ cho các nơi khác còn gọi: nút "Phim" giờ mở trang tìm kiếm
+    function goToMoviesSection() { openSearchPage({}); }
+
+    function goBackToList() {
+      if (lastListView === 'viewSearch') openSearchPage(); else goToHome();
+    }
+
+    function goToStepShowtimes() {
+      showView('viewShowtimes');
+    }
+
+    function backToSeatBooking() {
+      showView('viewSeatBooking');
+    }
+
+    // Nút Back/Forward của trình duyệt
+    function route() {
+      if (location.hash.startsWith('#phim')) openSearchPage();
+      else showView('viewMovieList');
+    }
+    window.addEventListener('popstate', route);
+
+    // ==========================================================
+    // THẺ PHIM DÙNG CHUNG
+    // ==========================================================
+    function movieCardHTML(m) {
+      const isNow = m.trang_thai === 'DangChieu';
+      const genres = getGenreNames(m).slice(0, 2).join(', ');
+      const score = m.diem ? `<span class="score-badge"><i class="fa-solid fa-star"></i>${Number(m.diem).toFixed(1)}</span>` : '';
+      const line2 = isNow
+        ? `<p class="text-xs text-slate-500">${m.thoi_luong} phút</p>`
+        : `<p class="text-xs text-amber-300"><i class="fa-regular fa-calendar mr-1"></i>Khởi chiếu ${fmtDate(m.ngay_khoi_chieu)}</p>`;
+      return `
+        <div class="pcard" role="button" tabindex="0" aria-label="${escHtml(m.ten_phim)}"
+             onclick="selectMovieToBook(${m.ma_phim})"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMovieToBook(${m.ma_phim});}">
+          <div class="pcard-img">
+            <img src="${getPosterUrl(m)}" alt="Poster ${escHtml(m.ten_phim)}" loading="lazy"
+                 onerror="this.onerror=null;this.src=getFallbackPosterById(${m.ma_phim})" />
+            <span class="age-badge ${ageClass(m.do_tuoi)}">${escHtml(m.do_tuoi)}</span>
+            ${score}
+            <div class="pcard-cta"><span class="pcard-btn"><i class="fa-solid fa-ticket"></i>${isNow ? 'Đặt vé' : 'Xem chi tiết'}</span></div>
+          </div>
+          <div class="pt-3 space-y-1">
+            <h3 class="pcard-title">${escHtml(m.ten_phim)}</h3>
+            <p class="text-xs text-slate-400 truncate">${escHtml(genres)}</p>
+            ${line2}
+          </div>
+        </div>`;
+    }
+
+    function scrollRow(id, dir) {
+      const el = document.getElementById(id);
+      if (el) el.scrollBy({ left: dir * Math.max(el.clientWidth * 0.85, 240), behavior: 'smooth' });
+    }
+
+    // ==========================================================
+    // TRANG CHỦ: BANNER + CÁC HÀNG PHIM + THỂ LOẠI
+    // ==========================================================
+    let heroIndex = 0, heroCount = 0, heroTimer = null;
+
+    function heroSlideHTML(m, i) {
+      const poster = getPosterUrl(m);
+      const isNow = m.trang_thai === 'DangChieu';
+      const genres = getGenreNames(m).slice(0, 3).map(g => `<span class="info-chip">${escHtml(g)}</span>`).join('');
+      const score = m.diem ? `<span class="score-badge"><i class="fa-solid fa-star"></i>${Number(m.diem).toFixed(1)}</span>` : '';
+      const status = isNow
+        ? '<span class="status-pill is-now"><i class="fa-solid fa-circle text-[7px]"></i> Đang chiếu</span>'
+        : `<span class="status-pill is-soon"><i class="fa-regular fa-calendar"></i> Khởi chiếu ${fmtDate(m.ngay_khoi_chieu)}</span>`;
+      return `
+        <article class="hero-slide ${i === 0 ? 'is-active' : ''}" aria-hidden="${i !== 0}" aria-label="${i + 1} trên ${heroCount}">
+          <div class="hero-bg" style="background-image:url('${poster}')"></div>
+          <div class="hero-shade"></div>
+          <div class="relative z-10 w-full grid md:grid-cols-[minmax(0,1fr)_auto] items-center gap-10 px-6 pt-10 pb-20 md:px-14">
+            <div class="max-w-2xl space-y-4">
+              <div class="flex flex-wrap items-center gap-2">
+                ${status}
+                <span class="age-badge ${ageClass(m.do_tuoi)}">${escHtml(m.do_tuoi)}</span>
+                ${score}
+              </div>
+              <h2 class="hero-title">${escHtml(m.ten_phim)}</h2>
+              <div class="flex flex-wrap gap-2">${genres}<span class="info-chip"><i class="fa-regular fa-clock"></i> ${m.thoi_luong} phút</span></div>
+              <p class="text-sm md:text-base text-slate-300 leading-relaxed line-clamp-3 max-w-xl">${escHtml(m.mo_ta)}</p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="button" class="btn-primary" onclick="selectMovieToBook(${m.ma_phim})">
+                  <i class="fa-solid fa-ticket"></i> ${isNow ? 'Đặt vé ngay' : 'Xem chi tiết'}
+                </button>
+                <button type="button" class="btn-ghost" onclick="openSearchPage({})">
+                  <i class="fa-solid fa-magnifying-glass"></i> Tìm phim khác
+                </button>
+              </div>
+            </div>
+            <img class="hero-poster hidden md:block" src="${poster}" alt="Poster ${escHtml(m.ten_phim)}"
+                 onerror="this.onerror=null;this.src=getFallbackPosterById(${m.ma_phim})" />
+          </div>
+        </article>`;
+    }
+
+    function renderHero(items) {
+      heroCount = items.length;
+      heroIndex = 0;
+      document.getElementById('heroSlides').innerHTML = items.map(heroSlideHTML).join('');
+      document.getElementById('heroDots').innerHTML = items.map((m, i) =>
+        `<button type="button" class="hero-dot ${i === 0 ? 'is-active' : ''}" onclick="goHero(${i})" aria-label="Xem phim ${escHtml(m.ten_phim)}"></button>`).join('');
+      startHeroTimer();
+    }
+
+    function goHero(i) {
+      if (!heroCount) return;
+      heroIndex = (i + heroCount) % heroCount;
+      document.querySelectorAll('.hero-slide').forEach((el, k) => {
+        el.classList.toggle('is-active', k === heroIndex);
+        el.setAttribute('aria-hidden', k !== heroIndex);
+      });
+      document.querySelectorAll('.hero-dot').forEach((el, k) => el.classList.toggle('is-active', k === heroIndex));
+    }
+
+    function startHeroTimer() {
+      stopHeroTimer();
+      if (heroCount < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      heroTimer = setInterval(() => goHero(heroIndex + 1), 7000);
+    }
+    function stopHeroTimer() { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } }
+
+    function renderGenreTiles() {
+      const genres = DataStore.get('the_loais') || [];
+      const movies = DataStore.get('phims') || [];
+      document.getElementById('genreTiles').innerHTML = genres.map(g => {
+        const n = movies.filter(m => (m.the_loais || []).includes(g.ma_the_loai)).length;
+        const theme = POSTER_THEMES[g.ma_the_loai] || POSTER_THEMES[1];
+        return `
+          <button type="button" class="genre-tile" style="--ga:${theme.a};--gb:${theme.b}" onclick="openSearchPage({ genres: [${g.ma_the_loai}] })">
+            <i class="fa-solid ${GENRE_ICONS[g.ma_the_loai] || 'fa-film'} gt-icon"></i>
+            <span class="font-extrabold text-base">${escHtml(g.ten)}</span>
+            <span class="text-xs text-white/80">${n} phim</span>
+          </button>`;
+      }).join('');
+    }
+
+    // Vẽ toàn bộ trang chủ
+    function renderMovieList() {
+      const movies = DataStore.get('phims') || [];
+      const byDate = (a, b) => (b.ngay_khoi_chieu || '').localeCompare(a.ngay_khoi_chieu || '');
+      const now = movies.filter(m => m.trang_thai === 'DangChieu').sort(byDate);
+      const soon = movies.filter(m => m.trang_thai === 'SapChieu').sort((a, b) => byDate(b, a));
+      const top = movies.filter(m => m.diem).sort((a, b) => b.diem - a.diem).slice(0, 10);
+
+      const empty = '<p class="text-sm text-slate-400 py-6">Chưa có phim nào trong mục này.</p>';
+      document.getElementById('rowNow').innerHTML = now.length ? now.map(movieCardHTML).join('') : empty;
+      document.getElementById('rowTop').innerHTML = top.length ? top.map(movieCardHTML).join('') : empty;
+      document.getElementById('rowSoon').innerHTML = soon.length ? soon.map(movieCardHTML).join('') : empty;
+      document.getElementById('countNow').innerText = now.length + ' phim đang có suất chiếu';
+      document.getElementById('countSoon').innerText = soon.length + ' phim sẽ ra mắt trong thời gian tới';
+
+      const featured = now.slice().sort((a, b) => (b.diem || 0) - (a.diem || 0)).slice(0, 4).concat(soon.slice(0, 1));
+      renderHero(featured.length ? featured : movies.slice(0, 5));
+      renderGenreTiles();
+    }
+
+    // ==========================================================
+    // TRANG TÌM KIẾM + BỘ LỌC
+    // ==========================================================
+    function newSearchState() {
+      return { q: '', status: 'all', genres: [], ages: [], duration: 'all', countries: [], score: 0, sort: 'featured' };
+    }
+    let searchState = newSearchState();
+
+    function openSearchPage(preset) {
+      if (preset !== undefined) {
+        searchState = Object.assign(newSearchState(), preset);
+        searchState.genres = (preset.genres || []).slice();
+      }
+      document.getElementById('sfQuery').value = searchState.q;
+      document.getElementById('sfSort').value = searchState.sort;
+      document.getElementById('sfClear').classList.toggle('hidden', !searchState.q);
+      renderFilterPanel();
+      renderSearchResults();
+      showView('viewSearch');
+      if (!location.hash.startsWith('#phim')) {
+        try { history.pushState({ v: 'search' }, '', '#phim'); } catch (e) {}
+      }
+    }
+
+    function toggleIn(arr, v) {
+      const i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1); else arr.push(v);
+    }
+    function refreshSearch() { renderFilterPanel(); renderSearchResults(); }
+
+    function onSearchQuery(v) {
+      searchState.q = v;
+      document.getElementById('sfClear').classList.toggle('hidden', !v);
+      renderSearchResults();
+      updateFilterBadge();
+    }
+    function clearSearchQuery() {
+      document.getElementById('sfQuery').value = '';
+      onSearchQuery('');
+      document.getElementById('sfQuery').focus();
+    }
+    function setStatus(v)   { searchState.status = v; refreshSearch(); }
+    function toggleGenre(id) { toggleIn(searchState.genres, id); refreshSearch(); }
+    function toggleAge(a)   { toggleIn(searchState.ages, a); refreshSearch(); }
+    function setDuration(v) { searchState.duration = v; refreshSearch(); }
+    function toggleCountry(c) { toggleIn(searchState.countries, c); refreshSearch(); }
+    function setScore(v)    { searchState.score = v; refreshSearch(); }
+    function setSort(v)     { searchState.sort = v; renderSearchResults(); }
+    function resetFilters() {
+      const keep = searchState.q, sort = searchState.sort;
+      searchState = Object.assign(newSearchState(), { q: keep, sort: sort });
+      refreshSearch();
+    }
+    function toggleFilterPanel() {
+      document.getElementById('filterPanel').classList.toggle('hidden');
+    }
+
+    function countActiveFilters() {
+      const s = searchState;
+      return (s.status !== 'all' ? 1 : 0) + s.genres.length + s.ages.length + (s.duration !== 'all' ? 1 : 0) + s.countries.length + (s.score > 0 ? 1 : 0);
+    }
+    function updateFilterBadge() {
+      const n = countActiveFilters();
+      const el = document.getElementById('filterBadge');
+      el.innerText = n;
+      el.classList.toggle('hidden', n === 0);
+    }
+
+    const DURATION_OPTS = [['all', 'Mọi thời lượng'], ['short', 'Dưới 100 phút'], ['mid', '100 đến 130 phút'], ['long', 'Trên 130 phút']];
+    const SCORE_OPTS = [[0, 'Tất cả'], [7, 'Từ 7.0'], [8, 'Từ 8.0'], [8.5, 'Từ 8.5']];
+    const STATUS_OPTS = [['all', 'Tất cả'], ['DangChieu', 'Đang chiếu'], ['SapChieu', 'Sắp chiếu']];
+    const AGE_OPTS = ['P', 'T13', 'T16', 'T18'];
+
+    function chipHTML(label, on, handler, extra) {
+      return `<button type="button" class="chip ${on ? 'is-on' : ''}" aria-pressed="${on}" onclick="${handler}">${label}${extra || ''}</button>`;
+    }
+
+    function renderFilterPanel() {
+      const s = searchState;
+      const movies = DataStore.get('phims') || [];
+      const genres = DataStore.get('the_loais') || [];
+      const countries = Array.from(new Set(movies.map(m => m.quoc_gia).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'vi'));
+
+      document.getElementById('fgStatus').innerHTML = STATUS_OPTS.map(o => chipHTML(o[1], s.status === o[0], `setStatus('${o[0]}')`)).join('');
+      document.getElementById('fgGenres').innerHTML = genres.map(g => {
+        const n = movies.filter(m => (m.the_loais || []).includes(g.ma_the_loai)).length;
+        return chipHTML(escHtml(g.ten), s.genres.includes(g.ma_the_loai), `toggleGenre(${g.ma_the_loai})`, ` <span class="chip-count">${n}</span>`);
+      }).join('');
+      document.getElementById('fgAges').innerHTML = AGE_OPTS.map(a => chipHTML(a, s.ages.includes(a), `toggleAge('${a}')`)).join('');
+      document.getElementById('fgDuration').innerHTML = DURATION_OPTS.map(o => chipHTML(o[1], s.duration === o[0], `setDuration('${o[0]}')`)).join('');
+      document.getElementById('fgCountry').innerHTML = countries.map(c => chipHTML(escHtml(c), s.countries.includes(c), `toggleCountry('${escHtml(c)}')`)).join('');
+      document.getElementById('fgScore').innerHTML = SCORE_OPTS.map(o => chipHTML(o[1], s.score === o[0], `setScore(${o[0]})`)).join('');
+      updateFilterBadge();
+    }
+
+    function getFilteredMovies() {
+      const s = searchState;
+      const q = normText(s.q.trim());
+      const list = (DataStore.get('phims') || []).filter(m => {
+        if (s.status !== 'all' && m.trang_thai !== s.status) return false;
+        if (s.genres.length && !(m.the_loais || []).some(g => s.genres.includes(g))) return false;
+        if (s.ages.length && !s.ages.includes(m.do_tuoi)) return false;
+        if (s.countries.length && !s.countries.includes(m.quoc_gia)) return false;
+        if (s.score > 0 && !(m.diem >= s.score)) return false;
+        if (s.duration === 'short' && !(m.thoi_luong < 100)) return false;
+        if (s.duration === 'mid' && !(m.thoi_luong >= 100 && m.thoi_luong <= 130)) return false;
+        if (s.duration === 'long' && !(m.thoi_luong > 130)) return false;
+        if (q) {
+          const hay = normText([m.ten_phim, m.dien_vien, m.dao_dien].join(' '));
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const byDate = (a, b) => (b.ngay_khoi_chieu || '').localeCompare(a.ngay_khoi_chieu || '');
+      if (s.sort === 'new') list.sort((a, b) => byDate(a, b));
+      else if (s.sort === 'score') list.sort((a, b) => (b.diem || 0) - (a.diem || 0));
+      else if (s.sort === 'name') list.sort((a, b) => a.ten_phim.localeCompare(b.ten_phim, 'vi'));
+      else if (s.sort === 'long') list.sort((a, b) => b.thoi_luong - a.thoi_luong);
+      else list.sort((a, b) => {   // Nổi bật: đang chiếu trước, điểm cao trước
+        const ra = a.trang_thai === 'DangChieu' ? 0 : 1, rb = b.trang_thai === 'DangChieu' ? 0 : 1;
+        return ra - rb || (b.diem || 0) - (a.diem || 0);
+      });
+      return list;
+    }
+
+    function activeFilterTags() {
+      const s = searchState;
+      const genres = DataStore.get('the_loais') || [];
+      const tags = [];
+      if (s.status !== 'all') tags.push([STATUS_OPTS.find(o => o[0] === s.status)[1], "setStatus('all')"]);
+      s.genres.forEach(id => { const g = genres.find(x => x.ma_the_loai === id); if (g) tags.push([g.ten, `toggleGenre(${id})`]); });
+      s.ages.forEach(a => tags.push(['Độ tuổi ' + a, `toggleAge('${a}')`]));
+      if (s.duration !== 'all') tags.push([DURATION_OPTS.find(o => o[0] === s.duration)[1], "setDuration('all')"]);
+      s.countries.forEach(c => tags.push([c, `toggleCountry('${escHtml(c)}')`]));
+      if (s.score > 0) tags.push(['Điểm từ ' + s.score, 'setScore(0)']);
+      return tags;
+    }
+
+    function renderSearchResults() {
+      const list = getFilteredMovies();
+      document.getElementById('resultCount').innerText = list.length ? `Tìm thấy ${list.length} phim` : 'Không tìm thấy phim nào';
+      document.getElementById('activeFilters').innerHTML = activeFilterTags().map(t =>
+        `<button type="button" class="chip chip-removable" onclick="${t[1]}" aria-label="Bỏ lọc ${escHtml(t[0])}">${escHtml(t[0])} <i class="fa-solid fa-xmark text-[10px]"></i></button>`).join('');
+
+      const grid = document.getElementById('searchGrid');
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full py-16 text-center space-y-3">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 text-xl"><i class="fa-solid fa-film"></i></div>
+            <p class="text-white font-bold">Chưa có phim nào khớp với bộ lọc này</p>
+            <p class="text-sm text-slate-400">Thử bỏ bớt điều kiện hoặc đổi từ khóa tìm kiếm.</p>
+            <button type="button" class="btn-primary !py-2.5 !text-sm" onclick="resetFilters(); clearSearchQuery();">Xóa tất cả bộ lọc</button>
+          </div>`;
+        return;
+      }
+      grid.innerHTML = list.map(movieCardHTML).join('');
+    }
+
+    // ==========================================================
+    // CHI TIẾT PHIM & SUẤT CHIẾU
+    // ==========================================================
+    function selectMovieToBook(maPhim) {
+      const movies = DataStore.get('phims') || [];
+      currentMovie = movies.find(m => m.ma_phim === maPhim);
+      if (!currentMovie) return;
+      const m = currentMovie;
+      const isNow = m.trang_thai === 'DangChieu';
+      const poster = getPosterUrl(m);
+
+      const posterEl = document.getElementById('detailMoviePoster');
+      posterEl.onerror = () => { posterEl.onerror = null; posterEl.src = getFallbackPosterById(m.ma_phim); };
+      posterEl.src = poster;
+      posterEl.alt = 'Poster ' + m.ten_phim;
+      document.getElementById('detailBackdrop').style.backgroundImage = `url('${poster}')`;
+
+      document.getElementById('detailMovieTitle').innerText = m.ten_phim;
+      const ageEl = document.getElementById('detailMovieAge');
+      ageEl.innerText = m.do_tuoi;
+      ageEl.className = 'age-badge ' + ageClass(m.do_tuoi);
+      document.getElementById('detailMovieDuration').innerHTML = `<i class="fa-regular fa-clock"></i> ${m.thoi_luong} phút`;
+      document.getElementById('detailMovieDesc').innerText = m.mo_ta || '';
+      document.getElementById('detailMovieDirector').innerText = m.dao_dien || 'Đang cập nhật';
+      document.getElementById('detailMovieCast').innerText = m.dien_vien || 'Đang cập nhật';
+      document.getElementById('detailMovieCountry').innerText = m.quoc_gia || 'Đang cập nhật';
+      document.getElementById('detailMovieRelease').innerText = fmtDate(m.ngay_khoi_chieu) || 'Đang cập nhật';
+
+      const scoreEl = document.getElementById('detailMovieScore');
+      if (m.diem) { scoreEl.innerHTML = `<i class="fa-solid fa-star"></i>${Number(m.diem).toFixed(1)}`; scoreEl.classList.remove('hidden'); }
+      else scoreEl.classList.add('hidden');
+
+      const statusEl = document.getElementById('detailMovieStatus');
+      statusEl.className = 'status-pill ' + (isNow ? 'is-now' : 'is-soon');
+      statusEl.innerText = isNow ? 'Đang chiếu' : 'Sắp chiếu';
+
+      document.getElementById('detailMovieGenres').innerHTML =
+        getGenreNames(m).map(g => `<span class="info-chip">${escHtml(g)}</span>`).join('');
+
+      // Danh sách suất chiếu của phim này
+      const allSuats = DataStore.get('suat_chieus') || [];
+      const movieSuats = allSuats.filter(s => s.ma_phim === m.ma_phim)
+        .sort((a, b) => (a.ngay_chieu + a.gio_bat_dau).localeCompare(b.ngay_chieu + b.gio_bat_dau));
+      const container = document.getElementById('showtimeListContainer');
+      const hint = document.getElementById('showtimeHint');
+
+      if (movieSuats.length === 0) {
+        hint.innerText = isNow ? 'Hiện chưa có suất chiếu nào được mở bán cho phim này.' : 'Phim chưa khởi chiếu nên chưa mở bán vé.';
+        container.innerHTML = isNow
+          ? '<p class="text-sm text-slate-400">Bạn có thể quay lại sau hoặc chọn phim khác.</p>'
+          : `<p class="text-sm text-amber-300"><i class="fa-regular fa-calendar mr-1"></i>Dự kiến khởi chiếu ngày ${fmtDate(m.ngay_khoi_chieu)}.</p>`;
+      } else {
+        hint.innerText = 'Bấm vào giờ chiếu để chọn ghế.';
+        container.innerHTML = movieSuats.map(s => `
+          <button type="button" onclick="selectShowtimeToBook(${s.ma_suat})" class="showtime-btn group">
+            <p class="text-lg font-extrabold text-white font-mono">${s.gio_bat_dau}</p>
+            <p class="text-xs text-slate-400 group-hover:text-blue-100">${escHtml(s.ten_phong)}, ${fmtDate(s.ngay_chieu || '2026-11-19')}</p>
+          </button>`).join('');
+      }
+
+      showView('viewShowtimes');
+    }
+
+    function selectShowtimeToBook(maSuat) {
+      const allSuats = DataStore.get('suat_chieus') || [];
+      currentSuat = allSuats.find(s => s.ma_suat === maSuat);
+      if (!currentSuat) return;
+
+      document.getElementById('seatScreenMovieTitle').innerText = currentSuat.ten_phim;
+      document.getElementById('seatScreenRoomTitle').innerText = `${currentSuat.ten_phong} | Ngày: ${currentSuat.ngay_chieu || '2026-11-19'} | Giờ: ${currentSuat.gio_bat_dau}`;
+
+      selectedSeats = [];
+      appliedVoucher = null;
+      const voucherInp = document.getElementById('custVoucherInput');
+      if (voucherInp) voucherInp.value = '';
+      const voucherMsg = document.getElementById('custVoucherMsg');
+      if (voucherMsg) voucherMsg.innerText = '';
+      renderCustomerSeatMatrix();
+      updateCustomerBill();
+      showView('viewSeatBooking');
+    }
+
+    // ==========================================================
+    // RENDER SƠ ĐỒ 40 GHẾ (KHÔNG CÓ GHẾ ĐÔI)
+    // ==========================================================
+    function renderCustomerSeatMatrix() {
+      const matrixEl = document.getElementById('customerSeatMatrix');
+      matrixEl.innerHTML = '';
+
+      const soldMap = DataStore.get('ghe_da_ban') || {};
+      const soldSeats = (currentSuat && soldMap[currentSuat.ma_suat]) || [];
+
+      // Kiểm tra ghế bảo trì
+      const baoTriMap = DataStore.get('ghe_bao_tri') || {};
+      const baoTriSeats = (currentSuat && baoTriMap[currentSuat.ma_phong]) || [];
+
+      const rows = ['A', 'B', 'C', 'D', 'E'];
+      for (let r = 0; r < rows.length; r++) {
+        const rowChar = rows[r];
+        const isVip = (rowChar === 'C' || rowChar === 'D' || rowChar === 'E');
+
+        for (let col = 1; col <= 8; col++) {
+          const seatId = `${rowChar}${col}`;
+          const isSold = soldSeats.includes(seatId);
+          const isBaoTri = baoTriSeats.includes(seatId);
+          const isSelected = selectedSeats.includes(seatId);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `seat ${isVip ? 'seat-vip' : 'seat-standard'}`;
+          btn.innerText = seatId;
+
+          if (isSold) {
+            btn.classList.add('seat-sold');
+            btn.disabled = true;
+            btn.title = `Ghế ${seatId} đã bán`;
+          } else if (isBaoTri) {
+            btn.classList.add('opacity-30', 'cursor-not-allowed', 'bg-slate-800');
+            btn.disabled = true;
+            btn.title = `Ghế ${seatId} đang bảo trì`;
+          } else if (isSelected) {
+            btn.classList.add('seat-selected');
+          }
+
+          btn.onclick = () => toggleCustomerSeat(seatId);
+          matrixEl.appendChild(btn);
+        }
+      }
+    }
+
+    function toggleCustomerSeat(seatId) {
+      const idx = selectedSeats.indexOf(seatId);
+      if (idx > -1) {
+        selectedSeats.splice(idx, 1);
+      } else {
+        if (selectedSeats.length >= 8) {
+          alert('Tối đa mỗi lượt đặt vé là 8 ghế!');
+          return;
+        }
+        selectedSeats.push(seatId);
+      }
+      renderCustomerSeatMatrix();
+      updateCustomerBill();
+    }
+
+    // ==========================================================
+    // COMBO BẮP NƯỚC (TÊN ĐẦY ĐỦ KHÔNG UNDEFINED)
+    // ==========================================================
+    function loadCombos() {
+      const combos = DataStore.get('combos') || [];
+      const listEl = document.getElementById('customerComboList');
+      if (!listEl) return;
+
+      listEl.innerHTML = combos.map(c => {
+        const name = c.ten_combo || c.ten || `Combo ${c.ma_combo}`;
+        comboQuantities[c.ma_combo] = comboQuantities[c.ma_combo] || 0;
+        return `
+          <div class="flex items-center justify-between p-2.5 bg-[#172346] rounded-xl border border-slate-700/60">
+            <div>
+              <p class="text-xs font-bold text-white">${name}</p>
+              <p class="text-[11px] text-amber-400 font-semibold">${formatMoney(c.gia)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeCustComboQty(${c.ma_combo}, -1)" class="w-6 h-6 rounded-lg bg-slate-700 text-white font-bold hover:bg-slate-600 flex items-center justify-center">-</button>
+              <span id="custComboQty_${c.ma_combo}" class="w-6 text-center text-xs font-bold text-white">0</span>
+              <button type="button" onclick="changeCustComboQty(${c.ma_combo}, 1)" class="w-6 h-6 rounded-lg bg-blue-600 text-white font-bold hover:bg-blue-500 flex items-center justify-center">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeCustComboQty(comboId, delta) {
+      comboQuantities[comboId] = Math.max(0, (comboQuantities[comboId] || 0) + delta);
+      const span = document.getElementById(`custComboQty_${comboId}`);
+      if (span) span.innerText = comboQuantities[comboId];
+      updateCustomerBill();
+    }
+
+    // Mã ưu đãi / Khuyến mãi từ DataStore
+    function custApplyVoucher() {
+      const code = document.getElementById('custVoucherInput').value.trim().toUpperCase();
+      const msgEl = document.getElementById('custVoucherMsg');
+      const user = DataStore.getCurrentUser();
+
+      if (!code) {
+        appliedVoucher = null;
+        msgEl.innerText = '';
+        updateCustomerBill();
+        return;
+      }
+
+      if (!user) {
+        appliedVoucher = null;
+        msgEl.className = 'text-[11px] mt-1 text-amber-400 font-bold';
+        msgEl.innerText = '⚠ Vui lòng đăng nhập tài khoản để sử dụng mã khuyến mãi!';
+        openLoginModal();
+        updateCustomerBill();
+        return;
+      }
+
+      const vouchers = DataStore.get('khuyen_mais') || [];
+      const v = vouchers.find(x => x.ma_code && x.ma_code.trim().toUpperCase() === code && x.trang_thai === 'HoatDong');
+
+      if (!v) {
+        appliedVoucher = null;
+        msgEl.className = 'text-[11px] mt-1 text-red-400 font-bold';
+        msgEl.innerText = '✗ Mã không hợp lệ hoặc đã hết hạn!';
+        updateCustomerBill();
+        return;
+      }
+
+      // Kiểm tra quy tắc: Mỗi tài khoản chỉ được dùng mỗi mã khuyến mãi 1 lần
+      const orders = DataStore.get('don_dat_ves') || [];
+      const usedVouchers = DataStore.get('da_dung_khuyen_mai') || [];
+      const hasUsedInOrders = orders.some(o => 
+        ((o.ma_khach && Number(o.ma_khach) === Number(user.ma_tk)) || 
+         (o.email_khach && user.email && o.email_khach.trim().toLowerCase() === user.email.trim().toLowerCase())) &&
+        o.ma_km && o.ma_km.trim().toUpperCase() === code &&
+        o.trang_thai !== 'Đã hủy'
+      );
+      const hasUsedInList = usedVouchers.some(u =>
+        ((u.ma_tk && Number(u.ma_tk) === Number(user.ma_tk)) ||
+         (u.email && user.email && u.email.trim().toLowerCase() === user.email.trim().toLowerCase())) &&
+        u.ma_code && u.ma_code.trim().toUpperCase() === code
+      );
+
+      if (hasUsedInOrders || hasUsedInList) {
+        appliedVoucher = null;
+        msgEl.className = 'text-[11px] mt-1 text-red-400 font-bold';
+        msgEl.innerText = `✗ Tài khoản của bạn đã sử dụng mã "${v.ma_code}" rồi! Mỗi tài khoản chỉ được dùng 1 lần.`;
+        updateCustomerBill();
+        return;
+      }
+
+      if (v.chi_sv && (!user || !user.ma_so_sv_cb)) {
+        appliedVoucher = null;
+        msgEl.className = 'text-[11px] mt-1 text-red-400 font-bold';
+        msgEl.innerText = `✗ Mã ${v.ma_code} chỉ dành cho tài khoản có Mã số sinh viên (MSSV)!`;
+      } else {
+        appliedVoucher = {
+          code: v.ma_code,
+          name: v.ten_km,
+          percent: Number(v.gia_tri) || 0
+        };
+        msgEl.className = 'text-[11px] mt-1 text-emerald-400 font-bold';
+        if (v.chi_sv && user && user.ma_so_sv_cb) {
+          msgEl.innerText = `✓ Đã áp dụng giảm ${v.gia_tri}% cho sinh viên (MSSV: ${user.ma_so_sv_cb})!`;
+        } else {
+          msgEl.innerText = `✓ Đã áp dụng mã "${v.ma_code}" - Giảm ${v.gia_tri}% (${v.ten_km})!`;
+        }
+      }
+      updateCustomerBill();
+    }
+
+    function getCustomerTotals() {
+      let seatTotal = 0;
+      selectedSeats.forEach(s => {
+        const row = s[0];
+        const isVip = (row === 'C' || row === 'D' || row === 'E');
+        seatTotal += isVip ? 90000 : 60000;
+      });
+
+      let comboTotal = 0;
+      const combos = DataStore.get('combos') || [];
+      combos.forEach(c => {
+        comboTotal += (comboQuantities[c.ma_combo] || 0) * (c.gia || 0);
+      });
+
+      const subTotal = seatTotal + comboTotal;
+      const discount = appliedVoucher ? Math.round(subTotal * (appliedVoucher.percent / 100)) : 0;
+      const finalTotal = Math.max(0, subTotal - discount);
+
+      return { seatTotal, comboTotal, discount, finalTotal };
+    }
+
+    function updateCustomerBill() {
+      const { seatTotal, comboTotal, discount, finalTotal } = getCustomerTotals();
+
+      document.getElementById('customerSelectedSeatsTxt').innerText = selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Chưa chọn';
+      document.getElementById('customerSeatMoneyTxt').innerText = formatMoney(seatTotal);
+      document.getElementById('custBillSeatMoney').innerText = formatMoney(seatTotal);
+      document.getElementById('custBillComboMoney').innerText = formatMoney(comboTotal);
+      const discountLabelEl = document.getElementById('custBillDiscountLabel');
+      if (discountLabelEl) {
+        discountLabelEl.innerText = appliedVoucher ? `Giảm giá (${appliedVoucher.code} - ${appliedVoucher.percent}%):` : 'Giảm giá:';
+      }
+      document.getElementById('custBillDiscountMoney').innerText = `-${formatMoney(discount)}`;
+      document.getElementById('custBillTotalMoney').innerText = formatMoney(finalTotal);
+    }
+
+    // ==========================================================
+    // TIẾP TỤC SANG THANH TOÁN ONLINE (MÃ QR VIETQR)
+    // ==========================================================
+    function goToOnlinePayment() {
+      if (selectedSeats.length === 0) {
+        alert('Vui lòng chọn ít nhất 1 ghế để tiếp tục đặt vé!');
+        return;
+      }
+
+      // Bắt buộc đăng nhập trước khi thanh toán
+      const user = DataStore.getCurrentUser();
+      if (!user) {
+        alert('Vui lòng đăng nhập để tiến hành thanh toán vé!');
+        openLoginModal();
+        return;
+      }
+
+      const { finalTotal } = getCustomerTotals();
+
+      document.getElementById('payPhimTitle').innerText = currentSuat.ten_phim;
+      document.getElementById('paySuatTitle').innerText = `${currentSuat.gio_bat_dau} | ${currentSuat.ten_phong}`;
+      document.getElementById('paySeatList').innerText = selectedSeats.join(', ');
+      document.getElementById('payTotalAmount').innerText = formatMoney(finalTotal);
+
+      // Sinh mã VietQR
+      const memo = `TDMU WEB ${Date.now().toString().slice(-6)}`;
+      const qrUrl = getVietQRUrl(finalTotal > 0 ? finalTotal : 10000, memo);
+      document.getElementById('onlineVietQRImg').src = qrUrl;
+
+      showView('viewPaymentOnline');
+    }
+
+    // XÁC NHẬN THANH TOÁN THÀNH CÔNG -> SINH VÉ CÓ MÃ QR
+    function custConfirmPayment() {
+      const { seatTotal, comboTotal, discount, finalTotal } = getCustomerTotals();
+      const randomCode = Math.floor(100000 + Math.random() * 900000);
+      const maDon = `TDMU-${randomCode}`;
+      const qrCodeData = `TDMU_${randomCode}_${selectedSeats.join('_')}`;
+
+      // Danh sách combo
+      const combos = DataStore.get('combos') || [];
+      const chosenCombos = [];
+      combos.forEach(c => {
+        const qty = comboQuantities[c.ma_combo] || 0;
+        if (qty > 0) chosenCombos.push(`${c.ten_combo || c.ten} (x${qty})`);
+      });
+
+      const user = DataStore.getCurrentUser();
+      const showDate = currentSuat.ngay_chieu || '2026-11-19';
+
+      const newOrder = {
+        ma_don: maDon,
+        ten_phim: currentSuat.ten_phim,
+        suat_chieu: `${currentSuat.gio_bat_dau} - ${showDate}`,
+        ngay_chieu: showDate,
+        phong: currentSuat.ten_phong,
+        ghe: [...selectedSeats],
+        combos: chosenCombos,
+        tien_ve: seatTotal,
+        tien_combo: comboTotal,
+        giam_gia: discount,
+        ma_km: appliedVoucher ? appliedVoucher.code : null,
+        tong_tien: finalTotal,
+        trang_thai: 'Đã thanh toán',
+        kenh_ban: 'Online',
+        email_khach: user ? user.email.trim().toLowerCase() : '',
+        ma_khach: user ? user.ma_tk : null,
+        ngay_tao: new Date().toISOString().replace('T', ' ').substring(0, 19),
+        ma_qr: qrCodeData,
+        da_soat: false
+      };
+
+      // Ghi nhận mã khuyến mãi đã sử dụng bởi tài khoản này
+      if (appliedVoucher && user) {
+        const usedList = DataStore.get('da_dung_khuyen_mai') || [];
+        usedList.push({
+          ma_tk: user.ma_tk,
+          email: user.email ? user.email.trim().toLowerCase() : '',
+          ma_code: appliedVoucher.code.trim().toUpperCase(),
+          ma_don: maDon,
+          thoi_gian: new Date().toISOString()
+        });
+        DataStore.set('da_dung_khuyen_mai', usedList);
+      }
+
+      // Lưu đơn vào DataStore
+      const orders = DataStore.get('don_dat_ves') || [];
+      orders.unshift(newOrder);
+      DataStore.set('don_dat_ves', orders);
+
+      // Lưu ghế đã bán
+      const soldMap = DataStore.get('ghe_da_ban') || {};
+      soldMap[currentSuat.ma_suat] = (soldMap[currentSuat.ma_suat] || []).concat(selectedSeats);
+      DataStore.set('ghe_da_ban', soldMap);
+
+      // Cập nhật màn hình thành công
+      document.getElementById('succTicketCode').innerText = maDon;
+      document.getElementById('succPhimTitle').innerText = currentSuat.ten_phim;
+      document.getElementById('succRoom').innerText = currentSuat.ten_phong;
+      document.getElementById('succTime').innerText = currentSuat.gio_bat_dau;
+      document.getElementById('succSeats').innerText = selectedSeats.join(', ');
+      document.getElementById('succMoney').innerText = formatMoney(finalTotal);
+
+      // Sinh mã QR thật cho vé
+      const qrUrl = getQRCodeUrl(qrCodeData, 180);
+      document.getElementById('succQRCodeImg').src = qrUrl;
+      document.getElementById('succQRCodeTxt').innerText = qrCodeData;
+
+      // Reset
+      selectedSeats = [];
+      appliedVoucher = null;
+      const voucherInp = document.getElementById('custVoucherInput');
+      if (voucherInp) voucherInp.value = '';
+      const voucherMsg = document.getElementById('custVoucherMsg');
+      if (voucherMsg) voucherMsg.innerText = '';
+      showView('viewSuccessTicket');
+    }
+
+    // ==========================================================
+    // MODAL VÉ CỦA TÔI: YÊU CẦU ĐĂNG NHẬP MỚI XEM ĐƯỢC
+    // ==========================================================
+    function openMyTicketsModal() {
+      const user = DataStore.getCurrentUser();
+      if (!user) {
+        alert('Vui lòng đăng nhập tài khoản để xem vé của bạn!');
+        openLoginModal();
+        return;
+      }
+
+      renderMyTickets();
+      document.getElementById('myTicketsModal').classList.remove('hidden');
+    }
+
+    function closeMyTicketsModal() {
+      document.getElementById('myTicketsModal').classList.add('hidden');
+    }
+
+    function renderMyTickets() {
+      const user = DataStore.getCurrentUser();
+      const allOrders = DataStore.get('don_dat_ves') || [];
+      const container = document.getElementById('myTicketListContainer');
+      if (!container) return;
+
+      if (!user) {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic text-center py-8">Vui lòng đăng nhập để xem vé của bạn.</p>';
+        return;
+      }
+
+      // Chỉ hiển thị vé của đúng user theo email hoặc ma_khach (không phân biệt hoa thường)
+      const userOrders = allOrders.filter(o => 
+        (o.email_khach && user.email && o.email_khach.trim().toLowerCase() === user.email.trim().toLowerCase()) ||
+        (o.ma_khach && user.ma_tk && Number(o.ma_khach) === Number(user.ma_tk))
+      );
+
+      if (userOrders.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-full bg-slate-800 text-slate-400 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-ticket-simple"></i>
+            </div>
+            <p class="text-xs font-bold text-slate-300">Tài khoản <span class="text-amber-400">${user.ho_ten || user.email}</span> chưa có vé nào.</p>
+            <p class="text-[11px] text-slate-500">Hãy chọn phim yêu thích và đặt vé để thưởng thức rạp phim TDMU!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = userOrders.map(o => `
+        <div class="bg-[#172346] border border-slate-700/80 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 hover:border-slate-600 transition">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-amber-400 text-xs">${o.ma_don}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${o.da_soat ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'}">
+                ${o.da_soat ? '✓ Đã soát vé' : '● Đã thanh toán'}
+              </span>
+              <span class="text-[10px] text-slate-400 font-mono">${o.ngay_tao ? o.ngay_tao.substring(0, 10) : ''}</span>
+            </div>
+            <h4 class="text-sm font-bold text-white">${o.ten_phim}</h4>
+            <p class="text-xs text-slate-300"><i class="fa-solid fa-door-open text-blue-400"></i> ${o.phong} | <i class="fa-regular fa-clock text-blue-400"></i> ${o.suat_chieu}</p>
+            <p class="text-xs text-amber-300 font-bold"><i class="fa-solid fa-couch text-amber-400"></i> Ghế: ${o.ghe ? o.ghe.join(', ') : ''}</p>
+            ${o.combos && o.combos.length > 0 ? `<p class="text-[11px] text-slate-400"><i class="fa-solid fa-bowl-food text-amber-500"></i> ${o.combos.join(', ')}</p>` : ''}
+          </div>
+          <div class="text-right flex flex-col items-end gap-2 w-full md:w-auto border-t md:border-t-0 pt-2 md:pt-0 border-slate-700">
+            <span class="text-sm font-extrabold text-emerald-400">${formatMoney(o.tong_tien)}</span>
+            <div class="flex items-center gap-2">
+              <img src="${getQRCodeUrl(o.ma_qr || o.ma_don, 80)}" alt="QR" class="w-14 h-14 bg-white p-1 rounded-lg border border-slate-600 cursor-pointer shadow-sm" onclick="showTicketDetail('${o.ma_don}')" title="Bấm xem phóng to mã QR" />
+              <button onclick="showTicketDetail('${o.ma_don}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-lg shadow-blue-600/30">
+                <i class="fa-solid fa-eye"></i> Xem chi tiết
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================================
+    // ĐĂNG NHẬP (CHUYỂN TRANG THEO VAI TRÒ)
+    // ==========================================================
+    function openLoginModal() {
+      document.getElementById('loginModal').classList.remove('hidden');
+      document.getElementById('loginErrorMsg').innerText = '';
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    function quickFillLogin(email) {
+      document.getElementById('loginEmailInput').value = email;
+      document.getElementById('loginPasswordInput').value = '123456';
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmailInput').value.trim();
+      const pass = document.getElementById('loginPasswordInput').value.trim();
+      const accounts = DataStore.get('tai_khoans') || [];
+
+      const user = accounts.find(a => a.email.toLowerCase() === email.toLowerCase() && a.mat_khau === pass);
+
+      if (!user) {
+        document.getElementById('loginErrorMsg').innerText = 'Email hoặc mật khẩu không chính xác!';
+        return;
+      }
+
+      DataStore.setCurrentUser(user);
+      closeLoginModal();
+
+      // Phân quyền chuyển hướng
+      if (user.vai_tro === 'NhanVien') {
+        window.location.href = 'nhanvien.html';
+      } else if (user.vai_tro === 'QuanLy') {
+        window.location.href = 'quanly.html';
+      } else {
+        updateAuthUI();
+        alert(`Chào mừng bạn, ${user.ho_ten || user.email}!`);
+      }
+    }
+
+    function handleLogout() {
+      DataStore.logout();
+    }
+
+    // ==========================================================
+    // ĐĂNG KÝ TÀI KHOẢN MỚI
+    // ==========================================================
+    function openRegisterModal() {
+      closeLoginModal();
+      document.getElementById('registerModal').classList.remove('hidden');
+    }
+
+    function closeRegisterModal() {
+      document.getElementById('registerModal').classList.add('hidden');
+    }
+
+    function switchToRegisterModal() {
+      closeLoginModal();
+      openRegisterModal();
+    }
+
+    function switchToLoginModal() {
+      closeRegisterModal();
+      openLoginModal();
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('regNameInput').value.trim();
+      const email = document.getElementById('regEmailInput').value.trim();
+      const phone = document.getElementById('regPhoneInput').value.trim();
+      const mssv = document.getElementById('regMssvInput').value.trim();
+      const pass = document.getElementById('regPasswordInput').value;
+      const passConf = document.getElementById('regPasswordConfirmInput').value;
+
+      if (pass !== passConf) {
+        alert('Mật khẩu nhập lại không khớp!');
+        return;
+      }
+
+      const accounts = DataStore.get('tai_khoans') || [];
+      if (accounts.some(a => a.email.toLowerCase() === email.toLowerCase())) {
+        alert('Email này đã tồn tại trong hệ thống!');
+        return;
+      }
+
+      const newId = accounts.length > 0 ? Math.max(...accounts.map(a => a.ma_tk)) + 1 : 1;
+      const newAcc = {
+        ma_tk: newId,
+        email: email,
+        sdt: phone,
+        mat_khau: pass,
+        vai_tro: 'KhachHang',
+        trang_thai: 'HoatDong',
+        ho_ten: name,
+        ma_so_sv_cb: mssv || null
+      };
+
+      accounts.push(newAcc);
+      DataStore.set('tai_khoans', accounts);
+      DataStore.setCurrentUser(newAcc);
+
+      closeRegisterModal();
+      updateAuthUI();
+      alert(`Đăng ký tài khoản thành công! Xin chào ${name}.`);
+    }
+
+    // ==========================================================
+    // THÔNG TIN CÁ NHÂN & SỬA THÔNG TIN
+    // ==========================================================
+    function openProfileModal() {
+      const user = DataStore.getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('profEmail').value = user.email;
+      document.getElementById('profName').value = user.ho_ten || '';
+      document.getElementById('profPhone').value = user.sdt || '';
+      document.getElementById('profMssv').value = user.ma_so_sv_cb || '';
+      document.getElementById('profNewPass').value = '';
+
+      document.getElementById('profileModal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal').classList.add('hidden');
+    }
+
+    function handleUpdateProfile(e) {
+      e.preventDefault();
+      const user = DataStore.getCurrentUser();
+      if (!user) return;
+
+      const name = document.getElementById('profName').value.trim();
+      const phone = document.getElementById('profPhone').value.trim();
+      const mssv = document.getElementById('profMssv').value.trim();
+      const newPass = document.getElementById('profNewPass').value.trim();
+
+      const accounts = DataStore.get('tai_khoans') || [];
+      const acc = accounts.find(a => a.ma_tk === user.ma_tk);
+      if (acc) {
+        acc.ho_ten = name;
+        acc.sdt = phone;
+        acc.ma_so_sv_cb = mssv || null;
+        if (newPass) acc.mat_khau = newPass;
+
+        DataStore.set('tai_khoans', accounts);
+        DataStore.setCurrentUser(acc);
+      }
+
+      closeProfileModal();
+      updateAuthUI();
+      alert('Đã cập nhật thông tin cá nhân thành công!');
+    }
+    function showTicketDetail(maDon) {
+      const orders = DataStore.get('don_dat_ves') || [];
+      const o = orders.find(x => x.ma_don === maDon);
+      if (!o) return;
+      const qrUrl = getQRCodeUrl(o.ma_qr || o.ma_don, 220);
+      document.getElementById('ticketDetailContent').innerHTML = `
+        <div class="bg-gradient-to-b from-[#172346] to-[#0e1738] border border-slate-600 rounded-2xl p-5 text-left space-y-3 shadow-xl">
+          <!-- Header vé -->
+          <div class="flex justify-between items-start border-b border-slate-700 pb-3">
+            <div>
+              <span class="text-[10px] font-extrabold tracking-widest uppercase text-amber-400">RẠP CHIẾU PHIM TDMU</span>
+              <h4 class="font-extrabold text-base text-white mt-0.5">${o.ten_phim}</h4>
+            </div>
+            <div class="text-right">
+              <span class="font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-lg text-xs">${o.ma_don}</span>
+              <p class="text-[10px] text-slate-400 mt-1">${o.kenh_ban || 'Online'}</p>
+            </div>
+          </div>
+
+          <!-- Chi tiết suất & phòng & ghế -->
+          <div class="grid grid-cols-2 gap-2 bg-[#0e1738]/80 p-3 rounded-xl border border-slate-700/80 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10px]">Phòng chiếu:</span>
+              <span class="font-bold text-white">${o.phong}</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px]">Suất chiếu:</span>
+              <span class="font-bold text-blue-300">${o.suat_chieu}</span>
+            </div>
+            <div class="col-span-2 pt-1 border-t border-slate-700/60">
+              <span class="text-slate-400 block text-[10px]">Ghế ngồi:</span>
+              <span class="font-extrabold text-amber-400 text-sm tracking-wide">${o.ghe ? o.ghe.join(', ') : 'Chưa xếp'}</span>
+            </div>
+          </div>
+
+          <!-- Bắp nước nếu có -->
+          ${o.combos && o.combos.length > 0 ? `
+            <div class="bg-[#0e1738]/60 p-2.5 rounded-xl border border-slate-700/60 text-xs">
+              <span class="text-slate-400 block text-[10px] mb-0.5">Combo bắp nước đã đặt:</span>
+              <p class="text-slate-200 font-medium">${o.combos.join('; ')}</p>
+            </div>
+          ` : ''}
+
+          <!-- Giá & Trạng thái -->
+          <div class="flex justify-between items-center bg-[#0e1738]/80 p-3 rounded-xl border border-slate-700/80">
+            <div>
+              <span class="text-slate-400 block text-[10px]">Tổng thanh toán:</span>
+              <span class="text-base font-extrabold text-emerald-400">${formatMoney(o.tong_tien)}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400 block text-[10px]">Trạng thái soát vé:</span>
+              <span class="inline-flex items-center gap-1 font-bold text-xs ${o.da_soat ? 'text-blue-400' : 'text-emerald-400'}">
+                <i class="fa-solid ${o.da_soat ? 'fa-circle-check text-blue-400' : 'fa-clock text-emerald-400'}"></i>
+                ${o.da_soat ? 'Đã soát vé' + (o.thoi_gian_soat ? ' (' + o.thoi_gian_soat + ')' : '') : 'Chờ soát vé (Hợp lệ)'}
+              </span>
+            </div>
+          </div>
+
+          <!-- Thông tin khách hàng & ngày đặt -->
+          <div class="text-[11px] text-slate-400 space-y-0.5 px-1">
+            <p><i class="fa-solid fa-user text-slate-500 mr-1"></i> Khách hàng: <span class="text-slate-300 font-medium">${o.email_khach || 'Khách đặt vé'}</span></p>
+            <p><i class="fa-solid fa-calendar-days text-slate-500 mr-1"></i> Ngày đặt vé: <span class="text-slate-300 font-mono">${o.ngay_tao || '2026-11-19'}</span></p>
+          </div>
+
+          <!-- Mã QR Check-in -->
+          <div class="pt-3 border-t border-dashed border-slate-700 text-center space-y-2">
+            <div class="inline-block bg-white p-2.5 rounded-2xl shadow-lg border-2 border-amber-400/80">
+              <img src="${qrUrl}" alt="Mã QR Soát Vé" class="w-48 h-48 block mx-auto rounded-lg" />
+            </div>
+            <p class="font-mono text-xs text-amber-300 tracking-wider font-bold">${o.ma_qr || o.ma_don}</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              <i class="fa-solid fa-qrcode text-amber-400 mr-1"></i>
+              Vui lòng xuất trình mã QR này tại cửa phòng chiếu để nhân viên quét soát vé vào xem phim.
+            </p>
+          </div>
+        </div>
+      `;
+      document.getElementById('ticketDetailModal').classList.remove('hidden');
+    }
+    function closeTicketDetailModal() {
+      document.getElementById('ticketDetailModal').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

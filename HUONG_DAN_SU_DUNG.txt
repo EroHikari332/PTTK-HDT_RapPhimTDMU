@@ -1,0 +1,133 @@
+================================================================================
+          HỆ THỐNG QUẢN LÝ & ĐẶT VÉ RẠP CHIẾU PHIM TDMU - ĐỒ ÁN HƯỚNG ĐỐI TƯỢNG
+                         HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG HỆ THỐNG
+================================================================================
+
+I. CÁCH KHỞI CHẠY MÁY CHỦ WEB (LOCALHOST)
+--------------------------------------------------------------------------------
+1. Khởi chạy nhanh bằng 1 click:
+   - Nhấp đúp chuột vào file: CHAY_WEB_LOCALHOST.bat
+   - Hệ thống sẽ tự động khởi động server và mở trình duyệt web.
+
+2. Hoặc khởi chạy thủ công bằng lệnh (Command Prompt / PowerShell):
+   - Mở cmd/terminal tại thư mục dự án và chạy:
+       node server.js
+   - Server sẽ chạy tại cổng 3000.
+
+3. Các đường link truy cập hệ thống:
+   * Trang Khách hàng (Trang chủ đặt vé):  http://localhost:3000/index.html
+   * Trang Nhân viên (Bán vé & Soát vé QR): http://localhost:3000/nhanvien.html
+   * Trang Quản lý (Quản trị hệ thống):    http://localhost:3000/quanly.html
+
+
+II. DANH SÁCH TÀI KHOẢN MẪU (MẬT KHẨU CHUNG: 123456)
+--------------------------------------------------------------------------------
+(Ghi chú: Mục tài khoản mẫu này đã được chuyển ra tài liệu hướng dẫn để giao diện 
+ đăng nhập gọn gàng, bảo mật và thực tế hơn)
+
+1. TÀI KHOẢN KHÁCH HÀNG (SINH VIÊN TDMU):
+   - Email:       khachhang@tdmu.edu.vn
+   - Mật khẩu:    123456
+   - Họ tên:      Nguyễn Mạnh Dũng (SV)
+   - MSSV:        2424802010310
+   - Quyền hạn:   Xem phim, đặt vé online, mua bắp nước, áp dụng mã ưu đãi Sinh viên
+                  (mã có MSSV), thanh toán chuyển khoản VietQR, quản lý Vé của tôi.
+
+2. TÀI KHOẢN NHÂN VIÊN BÁN VÉ & SOÁT VÉ:
+   - Email:       banve@tdmu.edu.vn
+   - Mật khẩu:    123456
+   - Họ tên:      Phạm Minh Phúc
+   - Chức vụ:     NV Bán vé & Soát vé (Mã NV: NV001)
+   - Đường dẫn:   http://localhost:3000/nhanvien.html
+   - Quyền hạn:   Bán vé tại quầy, áp dụng mã khuyến mãi, in hóa đơn vé xem phim,
+                  tra cứu/hủy vé theo yêu cầu khách, quét camera/ảnh soát mã QR vé.
+
+3. TÀI KHOẢN NHÂN VIÊN SOÁT VÉ PHÒNG CHIẾU:
+   - Email:       soatve@tdmu.edu.vn
+   - Mật khẩu:    123456
+   - Họ tên:      Lê Hoàng Nam (Mã NV: NV002)
+
+4. TÀI KHOẢN QUẢN TRỊ VIÊN (QUẢN LÝ RẠP):
+   - Email:       admin@tdmu.edu.vn
+   - Mật khẩu:    123456
+   - Họ tên:      Trần Ngọc Vĩnh Phong (Mã QL: QL001)
+   - Đường dẫn:   http://localhost:3000/quanly.html
+   - Quyền hạn:   Toàn quyền hệ thống: Dashboard doanh thu, quản lý danh mục phim,
+                  suất chiếu, phòng chiếu & ghế, bảng giá & combo, chính sách mã
+                  khuyến mãi, quản lý nhân viên và tài khoản người dùng.
+
+
+III. QUY TẮC & TÍNH NĂNG MÃ KHUYẾN MÃI (ĐÃ CẬP NHẬT)
+--------------------------------------------------------------------------------
+1. QUY TẮC MỖI MÃ GIẢM GIÁ MỖI TÀI KHOẢN CHỈ ĐƯỢC DÙNG 1 LẦN:
+   - Khi áp dụng mã khuyến mãi trên trang đặt vé online, khách hàng cần đăng nhập.
+   - Hệ thống tự động kiểm tra lịch sử đặt vé và nhật ký sử dụng mã của tài khoản.
+   - Nếu tài khoản đã sử dụng mã này trong đơn hàng trước đó, hệ thống sẽ từ chối
+     và thông báo: "✗ Tài khoản của bạn đã sử dụng mã này rồi! Mỗi tài khoản chỉ
+     được dùng 1 lần."
+   - Trường hợp đơn hàng bị hủy, quyền sử dụng mã có thể được hoàn lại.
+
+2. ĐỐI TƯỢNG ÁP DỤNG MÃ:
+   - Mã dành cho sinh viên (Chỉ sinh viên TDMU có MSSV, ví dụ: SVTDMU10): Chỉ các
+     tài khoản có thông tin MSSV mới áp dụng được.
+   - Mã dành cho mọi khách hàng (Ví dụ: ABCD): Tất cả các tài khoản đều áp dụng
+     được (mỗi tài khoản tối đa 1 lần).
+
+3. MỨC GIẢM LINH HOẠT THEO PHẦN TRĂM:
+   - Mã giảm giá tính đúng theo tỷ lệ % thiết lập trong trang Quản lý (10%, 20%,
+     50%, 100%...).
+
+
+IV. HƯỚNG DẪN CÁC LUỒNG SỬ DỤNG CHÍNH
+--------------------------------------------------------------------------------
+1. LUỒNG KHÁCH HÀNG ĐẶT VÉ ONLINE:
+   - Bước 1: Mở trang chủ (index.html), duyệt danh sách phim đang chiếu hoặc sắp chiếu.
+   - Bước 2: Bấm "Đặt vé" tại phim mong muốn, chọn ngày chiếu và suất chiếu.
+   - Bước 3: Chọn vị trí ghế ngồi (ghế A-B là ghế thường 60.000đ, C-D-E là ghế VIP
+             90.000đ).
+   - Bước 4: Tùy chọn mua thêm combo bắp nước.
+   - Bước 5: Nhập mã khuyến mãi vào ô "Mã Khuyến Mãi" rồi nhấn Enter hoặc bấm "Áp dụng".
+   - Bước 6: Bấm "Tiếp tục thanh toán Online" -> Quét mã VietQR chuyển khoản ngân hàng.
+   - Bước 7: Bấm "Xác nhận đã chuyển khoản" -> Nhận vé xem phim có mã QR độc nhất.
+   - Khách có thể xem lại toàn bộ vé đã đặt tại menu "Vé của tôi".
+
+2. LUỒNG NHÂN VIÊN TẠI QUẦY (nhanvien.html):
+   - Tab 1 "Bán vé tại quầy": Chọn suất chiếu, chọn ghế, chọn bắp nước, áp dụng mã
+     khuyến mãi, chọn phương thức (Tiền mặt / VietQR), bấm "Hoàn tất & In vé".
+   - Tab 2 "Tra cứu & Đổi vé": Tìm kiếm vé theo mã đơn hoặc tên phim, in lại vé, hủy vé.
+   - Tab 3 "Soát vé QR": Bật camera quét mã QR trên điện thoại khách hàng hoặc tải
+     ảnh mã QR lên để kiểm tra tính hợp lệ và check-in vào phòng chiếu.
+
+3. LUỒNG QUẢN LÝ (quanly.html):
+   - Bảng điều khiển (Dashboard): Biểu đồ doanh thu, số vé bán, doanh thu online/quầy.
+   - Quản lý phim: Thêm phim mới, upload trailer youtube, poster, cập nhật trạng thái.
+   - Quản lý suất chiếu: Xếp lịch chiếu theo ngày, giờ bắt đầu, phòng chiếu.
+   - Quản lý phòng chiếu: Giám sát sơ đồ 40 ghế theo từng phòng.
+   - Giá vé & Combo & Khuyến mãi: Tạo mã khuyến mãi mới (Code, % giảm, phân loại đối
+     tượng SV hoặc mọi khách hàng), quản lý giá combo bắp nước.
+   - Quản lý nhân sự: Cấp tài khoản nhân viên, xem danh sách khách hàng.
+
+
+V. HƯỚNG DẪN ĐẨY MÃ NGUỒN LÊN GITHUB
+--------------------------------------------------------------------------------
+Nếu bạn muốn đưa mã nguồn dự án lên GitHub cá nhân của mình:
+
+1. Điều kiện cần:
+   - Máy tính đã cài đặt Git: Tải tại https://git-scm.com/download/win
+   - Đã có tài khoản GitHub và tạo 1 repository mới (ví dụ: RapTDMU) trên trang:
+     https://github.com/new (chọn chế độ Public hoặc Private, không cần tích README).
+
+2. Cách thực hiện tự động:
+   - Nhấp đúp chuột vào file: DAY_CODE_LEN_GITHUB.bat
+   - Dán đường link repository của bạn vào (ví dụ: https://github.com/user/RapTDMU.git)
+   - Nhấn Enter, công cụ sẽ tự động nạp toàn bộ file, tạo commit và đẩy lên GitHub.
+
+3. Hoặc gõ lệnh thủ công trong Command Prompt / PowerShell:
+     cd "d:\Bai Tap\Thuc Hanh Phan Tich Thiet Ke HDT\Final\RapTDMU\RapTDMU"
+     git init
+     git branch -M main
+     git add .
+     git commit -m "feat: Cap nhat he thong dat ve RapTDMU va sua loi khuyen mai"
+     git remote add origin <LINK_REPOSITORY_CUA_BAN>
+     git push -u origin main --force
+================================================================================
