@@ -1418,6 +1418,42 @@
       }
     });
 
+    // Đồng bộ đa thiết bị qua Node.js API + SQL Server
+    window.addEventListener('tdmu:db-synced', () => {
+      updateAuthUI();
+      if (typeof renderSearch === 'function') renderSearch();
+      if (typeof renderMovieList === 'function') renderMovieList();
+      if (typeof loadCombos === 'function') loadCombos();
+      if (currentSuat) {
+        const user = DataStore.getCurrentUser();
+        const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'customer', user);
+        const soldMap = DataStore.get('ghe_da_ban') || {};
+        const soldSeats = soldMap[currentSuat.ma_suat] || [];
+        selectedSeats = selectedSeats.filter(s => !soldSeats.includes(s) && myHolds.seats.includes(s));
+        custHoldExpiresAt = myHolds.earliestExpiresAt;
+        renderCustomerSeatMatrix();
+        updateCustomerBill();
+        updateCustHoldTimerUI();
+      }
+      const myTicketsModal = document.getElementById('myTicketsModal');
+      if (myTicketsModal && !myTicketsModal.classList.contains('hidden')) {
+        renderMyTickets();
+      }
+    });
+
+    window.addEventListener('tdmu:hold-conflict', (e) => {
+      const detail = (e && e.detail) || {};
+      if (currentSuat && Number(detail.maSuat) === Number(currentSuat.ma_suat)) {
+        selectedSeats = selectedSeats.filter(s => s !== detail.seatId);
+        renderCustomerSeatMatrix();
+        updateCustomerBill();
+        updateCustHoldTimerUI();
+      }
+      alert(detail.reason === 'sold'
+        ? `Ghế ${detail.seatId || ''} vừa được người khác thanh toán xong!`
+        : `Ghế ${detail.seatId || ''} đang được thiết bị khác giữ trong 10 phút!`);
+    });
+
     function selectShowtimeToBook(maSuat) {
       const allSuats = DataStore.get('suat_chieus') || [];
       currentSuat = allSuats.find(s => s.ma_suat === maSuat);
@@ -1746,7 +1782,7 @@
     }
 
     // XÁC NHẬN THANH TOÁN THÀNH CÔNG -> SINH VÉ CÓ MÃ QR
-    function custConfirmPayment() {
+    async function custConfirmPayment() {
       const user = DataStore.getCurrentUser();
       if (!currentSuat || selectedSeats.length === 0) {
         alert('Chưa có ghế nào được chọn!');
@@ -1813,29 +1849,53 @@
         da_soat: false
       };
 
-      // Ghi nhận mã khuyến mãi đã sử dụng (trừ mã SVTDMU10 dùng vô hạn)
-      if (appliedVoucher && user && appliedVoucher.code.trim().toUpperCase() !== 'SVTDMU10') {
-        const usedList = DataStore.get('da_dung_khuyen_mai') || [];
-        usedList.push({
-          ma_tk: user.ma_tk,
-          email: user.email ? user.email.trim().toLowerCase() : '',
-          ma_code: appliedVoucher.code.trim().toUpperCase(),
-          ma_don: maDon,
-          thoi_gian: new Date().toISOString()
+      let savedViaApi = false;
+      if (DataStore.hasApi()) {
+        const res = await DataStore.createOrderAtomic({
+          order: newOrder,
+          context: 'customer',
+          tab_id: SeatHoldManager.getTabId(),
+          user_id: user ? user.ma_tk : null
         });
-        DataStore.set('da_dung_khuyen_mai', usedList);
+        if (res) {
+          if (!res.ok) {
+            alert(res.message || 'Không thể đặt vé lúc này (ghế có thể đã được đặt hoặc mã khuyến mãi không hợp lệ)!');
+            await DataStore.syncFromServer(true);
+            renderCustomerSeatMatrix();
+            updateCustomerBill();
+            showView('viewSeatBooking');
+            return;
+          }
+          savedViaApi = true;
+          await DataStore.syncFromServer(true);
+        }
       }
 
-      // Lưu đơn vào DataStore
-      const orders = DataStore.get('don_dat_ves') || [];
-      orders.unshift(newOrder);
-      DataStore.set('don_dat_ves', orders);
+      if (!savedViaApi) {
+        // Ghi nhận mã khuyến mãi đã sử dụng (trừ mã SVTDMU10 dùng vô hạn)
+        if (appliedVoucher && user && appliedVoucher.code.trim().toUpperCase() !== 'SVTDMU10') {
+          const usedList = DataStore.get('da_dung_khuyen_mai') || [];
+          usedList.push({
+            ma_tk: user.ma_tk,
+            email: user.email ? user.email.trim().toLowerCase() : '',
+            ma_code: appliedVoucher.code.trim().toUpperCase(),
+            ma_don: maDon,
+            thoi_gian: new Date().toISOString()
+          });
+          DataStore.set('da_dung_khuyen_mai', usedList);
+        }
 
-      // Lưu ghế đã bán & giải phóng giữ ghế 10 phút
-      const soldMap = DataStore.get('ghe_da_ban') || {};
-      soldMap[currentSuat.ma_suat] = (soldMap[currentSuat.ma_suat] || []).concat(selectedSeats);
-      DataStore.set('ghe_da_ban', soldMap);
-      SeatHoldManager.releaseSeats(currentSuat.ma_suat, selectedSeats, 'customer', user);
+        // Lưu đơn vào DataStore
+        const orders = DataStore.get('don_dat_ves') || [];
+        orders.unshift(newOrder);
+        DataStore.set('don_dat_ves', orders);
+
+        // Lưu ghế đã bán & giải phóng giữ ghế 10 phút
+        const soldMap = DataStore.get('ghe_da_ban') || {};
+        soldMap[currentSuat.ma_suat] = (soldMap[currentSuat.ma_suat] || []).concat(selectedSeats);
+        DataStore.set('ghe_da_ban', soldMap);
+        SeatHoldManager.releaseSeats(currentSuat.ma_suat, selectedSeats, 'customer', user);
+      }
 
       // Cập nhật màn hình thành công
       document.getElementById('succTicketCode').innerText = maDon;
@@ -1965,7 +2025,7 @@
       }).join('');
     }
 
-    function cancelTicketByCustomer(maDon) {
+    async function cancelTicketByCustomer(maDon) {
       const user = DataStore.getCurrentUser();
       if (!user) {
         alert('Vui lòng đăng nhập để thực hiện thao tác này!');
@@ -1993,39 +2053,61 @@
         return;
       }
 
-      order.trang_thai = 'Đã hủy';
-      order.thoi_gian_huy = new Date().toISOString().replace('T', ' ').substring(0, 19);
-      DataStore.set('don_dat_ves', orders);
-
-      // Nhả lại ghế đã bán trong ghe_da_ban
-      if (order.ghe && order.ghe.length > 0) {
-        let suatId = order.ma_suat;
-        if (!suatId) {
-          const suats = DataStore.get('suat_chieus') || [];
-          const matchTime = String(order.suat_chieu || '').match(/(\d{1,2}:\d{2})/);
-          const hhmm = order.gio_bat_dau || (matchTime ? matchTime[1] : '');
-          const foundSuat = suats.find(s =>
-            s.ten_phim === order.ten_phim &&
-            s.ten_phong === order.phong &&
-            (!hhmm || s.gio_bat_dau === hhmm) &&
-            (!order.ngay_chieu || s.ngay_chieu === order.ngay_chieu)
-          );
-          if (foundSuat) suatId = foundSuat.ma_suat;
-        }
-        if (suatId) {
-          const soldMap = DataStore.get('ghe_da_ban') || {};
-          if (Array.isArray(soldMap[suatId])) {
-            soldMap[suatId] = soldMap[suatId].filter(g => !order.ghe.includes(g));
-            DataStore.set('ghe_da_ban', soldMap);
+      let cancelledViaApi = false;
+      if (DataStore.hasApi()) {
+        const res = await DataStore.cancelOrderAtomic({
+          ma_don: maDon,
+          user_id: user.ma_tk,
+          email: user.email
+        });
+        if (res) {
+          if (!res.ok) {
+            alert(res.message || 'Không thể hủy vé lúc này!');
+            await DataStore.syncFromServer(true);
+            renderMyTickets();
+            if (currentSuat) renderCustomerSeatMatrix();
+            return;
           }
+          cancelledViaApi = true;
+          await DataStore.syncFromServer(true);
         }
       }
 
-      // Hoàn lại lượt dùng mã khuyến mãi nếu đơn dùng mã 1 lần
-      let usedVouchers = DataStore.get('da_dung_khuyen_mai') || [];
-      const nextUsed = usedVouchers.filter(u => u.ma_don !== maDon);
-      if (nextUsed.length !== usedVouchers.length) {
-        DataStore.set('da_dung_khuyen_mai', nextUsed);
+      if (!cancelledViaApi) {
+        order.trang_thai = 'Đã hủy';
+        order.thoi_gian_huy = new Date().toISOString().replace('T', ' ').substring(0, 19);
+        DataStore.set('don_dat_ves', orders);
+
+        // Nhả lại ghế đã bán trong ghe_da_ban
+        if (order.ghe && order.ghe.length > 0) {
+          let suatId = order.ma_suat;
+          if (!suatId) {
+            const suats = DataStore.get('suat_chieus') || [];
+            const matchTime = String(order.suat_chieu || '').match(/(\d{1,2}:\d{2})/);
+            const hhmm = order.gio_bat_dau || (matchTime ? matchTime[1] : '');
+            const foundSuat = suats.find(s =>
+              s.ten_phim === order.ten_phim &&
+              s.ten_phong === order.phong &&
+              (!hhmm || s.gio_bat_dau === hhmm) &&
+              (!order.ngay_chieu || s.ngay_chieu === order.ngay_chieu)
+            );
+            if (foundSuat) suatId = foundSuat.ma_suat;
+          }
+          if (suatId) {
+            const soldMap = DataStore.get('ghe_da_ban') || {};
+            if (Array.isArray(soldMap[suatId])) {
+              soldMap[suatId] = soldMap[suatId].filter(g => !order.ghe.includes(g));
+              DataStore.set('ghe_da_ban', soldMap);
+            }
+          }
+        }
+
+        // Hoàn lại lượt dùng mã khuyến mãi nếu đơn dùng mã 1 lần
+        let usedVouchers = DataStore.get('da_dung_khuyen_mai') || [];
+        const nextUsed = usedVouchers.filter(u => u.ma_don !== maDon);
+        if (nextUsed.length !== usedVouchers.length) {
+          DataStore.set('da_dung_khuyen_mai', nextUsed);
+        }
       }
 
       renderMyTickets();
@@ -2190,7 +2272,7 @@
       openLoginModal();
     }
 
-    function handleRegisterSubmit(e) {
+    async function handleRegisterSubmit(e) {
       e.preventDefault();
       const name = document.getElementById('regNameInput').value.trim();
       const email = document.getElementById('regEmailInput').value.trim();
@@ -2222,22 +2304,44 @@
         return;
       }
 
-      const newId = accounts.length > 0 ? Math.max(...accounts.map(a => a.ma_tk)) + 1 : 1;
-      const newAcc = {
-        ma_tk: newId,
-        email: email,
-        sdt: phone,
-        mat_khau: pass,
-        vai_tro: 'KhachHang',
-        trang_thai: 'HoatDong',
-        ho_ten: name,
-        ma_so_sv_cb: mssv || null
-      };
+      let createdUser = null;
+      if (DataStore.hasApi()) {
+        const res = await DataStore.registerAtomic({
+          ho_ten: name,
+          email: email,
+          sdt: phone,
+          ma_so_sv_cb: mssv || null,
+          mat_khau: pass
+        });
+        if (res) {
+          if (!res.ok) {
+            alert(res.message || 'Đăng ký tài khoản thất bại!');
+            await DataStore.syncFromServer(true);
+            return;
+          }
+          createdUser = res.user;
+          await DataStore.syncFromServer(true);
+        }
+      }
 
-      accounts.push(newAcc);
-      DataStore.set('tai_khoans', accounts);
-      DataStore.setCurrentUser(newAcc);
-      SeatHoldManager.claimGuestHolds(newAcc);
+      if (!createdUser) {
+        const newId = accounts.length > 0 ? Math.max(...accounts.map(a => a.ma_tk)) + 1 : 1;
+        createdUser = {
+          ma_tk: newId,
+          email: email,
+          sdt: phone,
+          mat_khau: pass,
+          vai_tro: 'KhachHang',
+          trang_thai: 'HoatDong',
+          ho_ten: name,
+          ma_so_sv_cb: mssv || null
+        };
+        accounts.push(createdUser);
+        DataStore.set('tai_khoans', accounts);
+      }
+
+      DataStore.setCurrentUser(createdUser);
+      SeatHoldManager.claimGuestHolds(createdUser);
 
       closeRegisterModal();
       updateAuthUI();

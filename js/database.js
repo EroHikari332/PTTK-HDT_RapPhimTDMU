@@ -444,14 +444,64 @@ function getGenreNames(m) {
 }
 
 // ============================================================
-// LỚP QUẢN TRỊ DỮ LIỆU DATA_STORE
+// LỚP QUẢN TRỊ DỮ LIỆU DATA_STORE (ĐỒNG BỘ SQL SERVER QUA API)
 // ============================================================
+function detectApiBase() {
+  try {
+    if (typeof window === 'undefined' || !window.location) return '';
+    const params = new URLSearchParams(window.location.search || '');
+    const paramApi = params.get('api');
+    if (paramApi) {
+      if (paramApi === 'off') {
+        localStorage.removeItem('TDMU_API_BASE');
+        return '';
+      }
+      const clean = paramApi.replace(/\/+$/, '');
+      localStorage.setItem('TDMU_API_BASE', clean);
+      return clean;
+    }
+    const saved = localStorage.getItem('TDMU_API_BASE');
+    if (saved) return saved.replace(/\/+$/, '');
+    const proto = window.location.protocol || '';
+    const host = window.location.hostname || '';
+    if ((proto === 'http:' || proto === 'https:') && !host.endsWith('github.io')) {
+      return window.location.origin;
+    }
+  } catch (e) {}
+  return '';
+}
+
 const DataStore = {
+  _apiBase: detectApiBase(),
+  _syncVersion: 0,
+  _isApplyingRemote: false,
+  _pollTimer: null,
+  _serverOnline: false,
+
+  hasApi() {
+    return Boolean(this._apiBase && typeof fetch === 'function');
+  },
+
+  getApiBase() {
+    return this._apiBase;
+  },
+
+  setApiBase(url) {
+    if (url) {
+      const clean = String(url).trim().replace(/\/+$/, '');
+      localStorage.setItem('TDMU_API_BASE', clean);
+      this._apiBase = clean;
+    } else {
+      localStorage.removeItem('TDMU_API_BASE');
+      this._apiBase = '';
+    }
+  },
+
   get(table) {
     const raw = localStorage.getItem('TDMU_DB_' + table);
     if (!raw) {
       if (SEED_DATA_V3[table]) {
-        this.set(table, SEED_DATA_V3[table]);
+        localStorage.setItem('TDMU_DB_' + table, JSON.stringify(SEED_DATA_V3[table]));
         return SEED_DATA_V3[table];
       }
       return [];
@@ -463,8 +513,135 @@ const DataStore = {
     }
   },
 
-  set(table, data) {
+  set(table, data, skipRemote = false) {
     localStorage.setItem('TDMU_DB_' + table, JSON.stringify(data));
+    if (!skipRemote && !this._isApplyingRemote && this.hasApi() && table !== 'ghe_dang_giu') {
+      this.pushTableToServer(table, data);
+    }
+  },
+
+  async pushTableToServer(table, data) {
+    if (!this.hasApi()) return null;
+    try {
+      const res = await fetch(`${this._apiBase}/api/table/${encodeURIComponent(table)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data })
+      });
+      const json = await res.json();
+      if (json && json.version) {
+        this._syncVersion = Math.max(this._syncVersion, Number(json.version) || 0);
+      }
+      return json;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async syncFromServer(force = false) {
+    if (!this.hasApi()) return false;
+    try {
+      const qs = (!force && this._syncVersion) ? `?since=${this._syncVersion}` : '';
+      const res = await fetch(`${this._apiBase}/api/state${qs}`, { cache: 'no-store' });
+      if (!res.ok) return false;
+      const json = await res.json();
+      if (!json || !json.ok) return false;
+      this._serverOnline = true;
+      if (!json.changed) return false;
+
+      this._isApplyingRemote = true;
+      try {
+        const tables = json.tables || {};
+        Object.keys(tables).forEach(tbl => {
+          localStorage.setItem('TDMU_DB_' + tbl, JSON.stringify(tables[tbl]));
+        });
+        this._syncVersion = Number(json.version) || this._syncVersion;
+
+        // Cập nhật currentUser theo dữ liệu mới nhất từ SQL Server
+        const curUser = this.getCurrentUser();
+        if (curUser && Array.isArray(tables.tai_khoans)) {
+          const fresh = tables.tai_khoans.find(a =>
+            Number(a.ma_tk) === Number(curUser.ma_tk) ||
+            (a.email && curUser.email && a.email.toLowerCase() === curUser.email.toLowerCase())
+          );
+          if (fresh) {
+            this.setCurrentUser(fresh);
+          }
+        }
+      } finally {
+        this._isApplyingRemote = false;
+      }
+
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('tdmu:db-synced', { detail: { version: this._syncVersion, tables: json.tables } }));
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  },
+
+  startPolling() {
+    if (!this.hasApi() || this._pollTimer) return;
+    this.syncFromServer(true);
+    this._pollTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      this.syncFromServer(false);
+    }, 2500);
+  },
+
+  async registerAtomic(payload) {
+    if (!this.hasApi()) return null;
+    try {
+      const res = await fetch(`${this._apiBase}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        await this.syncFromServer(true);
+      }
+      return json;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async createOrderAtomic(payload) {
+    if (!this.hasApi()) return null;
+    try {
+      const res = await fetch(`${this._apiBase}/api/orders/create`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        await this.syncFromServer(true);
+      }
+      return json;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async cancelOrderAtomic(payload) {
+    if (!this.hasApi()) return null;
+    try {
+      const res = await fetch(`${this._apiBase}/api/orders/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        await this.syncFromServer(true);
+      }
+      return json;
+    } catch (e) {
+      return null;
+    }
   },
 
   getCurrentUser() {
@@ -547,9 +724,12 @@ const DataStore = {
           chuc_vu: 'Quản lý rạp',
           ma_nv_code: 'QL001'
         });
-        this.set('tai_khoans', accounts);
+        localStorage.setItem('TDMU_DB_tai_khoans', JSON.stringify(accounts));
       }
     } catch (e) {}
+
+    // Tự động đồng bộ với Node.js API + SQL Server nếu khả dụng
+    this.startPolling();
   }
 };
 
@@ -640,7 +820,16 @@ const SeatHoldManager = {
         }
       });
     });
-    if (changed) DataStore.set('ghe_dang_giu', map);
+    if (changed) {
+      DataStore.set('ghe_dang_giu', map, true);
+      if (DataStore.hasApi()) {
+        fetch(`${DataStore.getApiBase()}/api/holds/claim`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tab_id: tabId, user_id: user.ma_tk })
+        }).catch(() => {});
+      }
+    }
   },
 
   getSeatHold(maSuat, seatId) {
@@ -663,13 +852,41 @@ const SeatHoldManager = {
     }
 
     const expiresAt = expiresAtOverride || (existing && existing.expiresAt) || (Date.now() + this.HOLD_DURATION_MS);
+    const userId = (context === 'customer' && currentUser) ? currentUser.ma_tk : null;
     map[maSuat][seatId] = {
       context: context,
       tabId: this.getTabId(),
-      userId: (context === 'customer' && currentUser) ? currentUser.ma_tk : null,
+      userId: userId,
       expiresAt: expiresAt
     };
-    DataStore.set('ghe_dang_giu', map);
+    DataStore.set('ghe_dang_giu', map, true);
+
+    if (DataStore.hasApi()) {
+      fetch(`${DataStore.getApiBase()}/api/holds/acquire`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ma_suat: maSuat,
+          seat_id: seatId,
+          context: context,
+          tab_id: this.getTabId(),
+          user_id: userId,
+          expires_at: expiresAt
+        })
+      }).then(async r => {
+        if (r.status === 409) {
+          const j = await r.json().catch(() => ({}));
+          await DataStore.syncFromServer(true);
+          if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('tdmu:hold-conflict', { detail: { maSuat, seatId, reason: j.reason, expiresAt: j.expiresAt } }));
+          }
+        } else if (r.ok) {
+          const j = await r.json().catch(() => ({}));
+          if (j && j.version) DataStore._syncVersion = Math.max(DataStore._syncVersion, Number(j.version) || 0);
+        }
+      }).catch(() => {});
+    }
+
     return { ok: true, expiresAt };
   },
 
@@ -679,7 +896,20 @@ const SeatHoldManager = {
     if (this.isMine(map[maSuat][seatId], context, currentUser)) {
       delete map[maSuat][seatId];
       if (Object.keys(map[maSuat]).length === 0) delete map[maSuat];
-      DataStore.set('ghe_dang_giu', map);
+      DataStore.set('ghe_dang_giu', map, true);
+      if (DataStore.hasApi()) {
+        fetch(`${DataStore.getApiBase()}/api/holds/release`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ma_suat: maSuat,
+            seats: [seatId],
+            context: context,
+            tab_id: this.getTabId(),
+            user_id: (context === 'customer' && currentUser) ? currentUser.ma_tk : null
+          })
+        }).catch(() => {});
+      }
     }
   },
 
@@ -698,7 +928,22 @@ const SeatHoldManager = {
       delete map[maSuat];
       changed = true;
     }
-    if (changed) DataStore.set('ghe_dang_giu', map);
+    if (changed) {
+      DataStore.set('ghe_dang_giu', map, true);
+      if (DataStore.hasApi()) {
+        fetch(`${DataStore.getApiBase()}/api/holds/release`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ma_suat: maSuat,
+            seats: seatIds,
+            context: context,
+            tab_id: this.getTabId(),
+            user_id: (context === 'customer' && currentUser) ? currentUser.ma_tk : null
+          })
+        }).catch(() => {});
+      }
+    }
   },
 
   getMyHeldSeats(maSuat, context, currentUser) {

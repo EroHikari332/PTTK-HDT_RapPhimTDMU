@@ -1,0 +1,25 @@
+{
+  "name": "raptdmu",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EroHikari332/PTTK-HDT_RapPhimTDMU.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/EroHikari332/PTTK-HDT_RapPhimTDMU/issues"
+  },
+  "homepage": "https://github.com/EroHikari332/PTTK-HDT_RapPhimTDMU#readme",
+  "dependencies": {
+    "msnodesqlv8": "^6.3.0",
+    "mssql": "^12.8.3"
+  }
+}

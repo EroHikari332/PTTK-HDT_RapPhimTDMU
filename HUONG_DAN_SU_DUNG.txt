@@ -3,17 +3,30 @@
                          HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG HỆ THỐNG
 ================================================================================
 
-I. TRUY CẬP TRỰC TUYẾN (HOST MIỄN PHÍ TRÊN GITHUB PAGES) & LOCALHOST
+I. ĐỒNG BỘ ĐA THIẾT BỊ (NODE.JS API + SQL SERVER) & TRUY CẬP TRỰC TUYẾN
 --------------------------------------------------------------------------------
-1. Địa chỉ Website Online (Chạy trực tiếp trên Internet - Không cần bật máy):
+1. Chạy máy chủ Node.js kết nối trực tiếp SQL Server (Khuyên dùng - Đồng bộ đa thiết bị):
+   - Yêu cầu: SQL Server (database RapTDMU) đang chạy trên máy chủ.
+   - Nhấp đúp chuột vào file: CHAY_WEB_LOCALHOST.bat
+   - Hoặc mở terminal tại thư mục dự án và chạy: node server.js
+   - Truy cập trên chính máy chủ:
+     * Trang Khách hàng (Đặt vé):   http://localhost:3000/index.html
+     * Trang Nhân viên (Quầy/Soát): http://localhost:3000/nhanvien.html
+     * Trang Quản lý (Admin):       http://localhost:3000/quanly.html
+   - Truy cập từ điện thoại / máy tính khác CÙNG MẠNG WI-FI (LAN):
+     * Mở địa chỉ LAN được in ra khi server khởi động (ví dụ:
+       http://192.168.1.200:3000/index.html).
+     * Mọi thao tác đặt vé, giữ ghế 10 phút, hủy vé, thêm phim/suất chiếu/
+       khuyến mãi, khóa tài khoản... đều được lưu trực tiếp vào SQL Server
+       (database RapTDMU) và tự động đồng bộ sang mọi thiết bị đang mở web.
+
+2. Địa chỉ Website tĩnh trên GitHub Pages (Chế độ độc lập / hoặc trỏ API HTTPS):
    * Trang Khách hàng (Trang chủ đặt vé):  https://erohikari332.github.io/PTTK-HDT_RapPhimTDMU/
    * Trang Nhân viên (Bán vé & Soát vé QR): https://erohikari332.github.io/PTTK-HDT_RapPhimTDMU/nhanvien.html
    * Trang Quản lý (Quản trị hệ thống):    https://erohikari332.github.io/PTTK-HDT_RapPhimTDMU/quanly.html
-
-2. Chạy Offline trên máy cá nhân (Localhost):
-   - Nhấp đúp chuột vào file: CHAY_WEB_LOCALHOST.bat
-   - Hoặc mở terminal tại thư mục dự án và chạy: node server.js
-   - Truy cập: http://localhost:3000/index.html
+   * Lưu ý: GitHub Pages chạy HTTPS tĩnh; nếu muốn đồng bộ GitHub Pages về
+     SQL Server ở máy nhà qua Internet, cần bật HTTPS tunnel (như Cloudflare
+     Tunnel / ngrok) trỏ về cổng 3000 rồi mở link kèm ?api=https://<tunnel-url>.
 
 
 II. DANH SÁCH TÀI KHOẢN MẪU (MẬT KHẨU CHUNG: 123456)

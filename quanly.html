@@ -856,7 +856,7 @@
 
     let currentManagingRoomId = 1;
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function refreshAdminUI() {
       checkAdminAuth();
       renderDashboard();
       renderAdminOrders();
@@ -867,8 +867,20 @@
       renderAdminVouchers();
       renderAdminStaff();
       renderAdminCustomerAccounts();
-      renderRoomSeatGrid(1);
-      loadPriceConfig();
+      renderRoomSeatGrid(typeof currentManagingRoomId !== 'undefined' ? currentManagingRoomId : 1);
+      const activeId = document.activeElement ? document.activeElement.id : '';
+      if (activeId !== 'priceThuongInput' && activeId !== 'priceVipInput') {
+        loadPriceConfig();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshAdminUI();
+    });
+
+    // Tự động đồng bộ đa thiết bị khi SQL Server có thay đổi mới
+    window.addEventListener('tdmu:db-synced', () => {
+      refreshAdminUI();
     });
 
     function checkAdminAuth() {

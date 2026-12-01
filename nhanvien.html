@@ -590,6 +590,36 @@
       }
     });
 
+    // Đồng bộ đa thiết bị qua Node.js API + SQL Server
+    window.addEventListener('tdmu:db-synced', () => {
+      loadSuatChieuSelect(true);
+      if (typeof renderCombosPOS === 'function') renderCombosPOS();
+      if (currentSuat) {
+        const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'staff', null);
+        const soldMap = DataStore.get('ghe_da_ban') || {};
+        const soldSeats = soldMap[currentSuat.ma_suat] || [];
+        selectedSeats = selectedSeats.filter(s => !soldSeats.includes(s) && myHolds.seats.includes(s));
+        staffHoldExpiresAt = myHolds.earliestExpiresAt;
+        renderSeatMatrix();
+        updateStaffBill();
+        updateStaffHoldTimerUI();
+      }
+      renderTicketTable();
+    });
+
+    window.addEventListener('tdmu:hold-conflict', (e) => {
+      const detail = (e && e.detail) || {};
+      if (currentSuat && Number(detail.maSuat) === Number(currentSuat.ma_suat)) {
+        selectedSeats = selectedSeats.filter(s => s !== detail.seatId);
+        renderSeatMatrix();
+        updateStaffBill();
+        updateStaffHoldTimerUI();
+      }
+      alert(detail.reason === 'sold'
+        ? `Ghế ${detail.seatId || ''} vừa được thanh toán xong!`
+        : `Ghế ${detail.seatId || ''} đang được thiết bị khác giữ trong 10 phút!`);
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       checkStaffAuth();
       loadSuatChieuSelect();
@@ -653,16 +683,20 @@
     // ==========================================================
     // LOGIC TAB 1: BÁN VÉ TẠI QUẦY
     // ==========================================================
-    function loadSuatChieuSelect() {
+    function loadSuatChieuSelect(preserveCurrent = false) {
       const suats = DataStore.get('suat_chieus') || [];
       const sel = document.getElementById('staffSelectSuat');
+      const prevVal = preserveCurrent ? sel.value : null;
       const upcoming = suats.filter(s => !isShowtimePast(s));
       sel.innerHTML = suats.map(s => {
         const isPast = isShowtimePast(s);
         return `<option value="${s.ma_suat}" ${isPast ? 'disabled' : ''}>${isPast ? '[Đã qua giờ] ' : ''}${s.ten_phim} | ${s.ten_phong} | Ngày: ${s.ngay_chieu || getLocalDateStr(1)} | Giờ: ${s.gio_bat_dau}</option>`;
       }).join('');
 
-      if (upcoming.length > 0) {
+      if (preserveCurrent && prevVal && suats.some(s => String(s.ma_suat) === String(prevVal) && !isShowtimePast(s))) {
+        sel.value = prevVal;
+        staffOnSelectSuatChieu();
+      } else if (upcoming.length > 0) {
         sel.value = String(upcoming[0].ma_suat);
         staffOnSelectSuatChieu();
       } else if (suats.length > 0) {
@@ -937,7 +971,7 @@
       document.getElementById('staffCashChange').innerText = formatMoney(change);
     }
 
-    function staffCompleteOrder() {
+    async function staffCompleteOrder() {
       if (!currentSuat || isShowtimePast(currentSuat)) {
         alert('Suất chiếu này đã qua giờ chiếu, không thể bán vé!');
         return;
@@ -1006,14 +1040,38 @@
         da_soat: false
       };
 
-      const orders = DataStore.get('don_dat_ves') || [];
-      orders.unshift(newOrder);
-      DataStore.set('don_dat_ves', orders);
+      let savedViaApi = false;
+      if (DataStore.hasApi()) {
+        const staffUser = DataStore.getCurrentUser();
+        const res = await DataStore.createOrderAtomic({
+          order: newOrder,
+          context: 'staff',
+          tab_id: SeatHoldManager.getTabId(),
+          user_id: staffUser ? staffUser.ma_tk : null
+        });
+        if (res) {
+          if (!res.ok) {
+            alert(res.message || 'Không thể xuất vé lúc này (ghế có thể đã bị đặt)!');
+            await DataStore.syncFromServer(true);
+            renderSeatMatrix();
+            updateStaffBill();
+            return;
+          }
+          savedViaApi = true;
+          await DataStore.syncFromServer(true);
+        }
+      }
 
-      const soldMap = DataStore.get('ghe_da_ban') || {};
-      soldMap[currentSuat.ma_suat] = (soldMap[currentSuat.ma_suat] || []).concat(selectedSeats);
-      DataStore.set('ghe_da_ban', soldMap);
-      SeatHoldManager.releaseSeats(currentSuat.ma_suat, selectedSeats, 'staff', null);
+      if (!savedViaApi) {
+        const orders = DataStore.get('don_dat_ves') || [];
+        orders.unshift(newOrder);
+        DataStore.set('don_dat_ves', orders);
+
+        const soldMap = DataStore.get('ghe_da_ban') || {};
+        soldMap[currentSuat.ma_suat] = (soldMap[currentSuat.ma_suat] || []).concat(selectedSeats);
+        DataStore.set('ghe_da_ban', soldMap);
+        SeatHoldManager.releaseSeats(currentSuat.ma_suat, selectedSeats, 'staff', null);
+      }
 
       openPrintTicketModal(newOrder);
 
