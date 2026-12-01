@@ -361,8 +361,8 @@
                 <span class="text-violet-300 font-bold">Đang giữ (10p)</span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="w-4 h-4 rounded bg-red-600/80 inline-block"></span>
-                <span class="text-red-400">Đã bán</span>
+                <span class="w-4 h-4 rounded bg-slate-400/40 border border-slate-400/50 inline-block"></span>
+                <span class="text-slate-400">Đã bán</span>
               </div>
             </div>
           </div>
@@ -847,7 +847,18 @@
 
     // Cập nhật trạng thái đăng nhập trên giao diện
     function updateAuthUI() {
-      const user = DataStore.getCurrentUser();
+      let user = DataStore.getCurrentUser();
+      if (user) {
+        const accounts = DataStore.get('tai_khoans') || [];
+        const fresh = accounts.find(a => Number(a.ma_tk) === Number(user.ma_tk));
+        if (!fresh || fresh.trang_thai === 'BiKhoa') {
+          DataStore.setCurrentUser(null);
+          user = null;
+          if (fresh && fresh.trang_thai === 'BiKhoa') {
+            alert('Tài khoản của bạn đã bị khóa bởi Quản trị viên!');
+          }
+        }
+      }
       const loggedInBox = document.getElementById('navUserLoggedIn');
       const guestBox = document.getElementById('navGuestBtns');
 
@@ -1303,12 +1314,26 @@
           ? '<p class="text-sm text-slate-400">Bạn có thể quay lại sau hoặc chọn phim khác.</p>'
           : `<p class="text-sm text-amber-300"><i class="fa-regular fa-calendar mr-1"></i>Dự kiến khởi chiếu ngày ${fmtDate(m.ngay_khoi_chieu)}.</p>`;
       } else {
-        hint.innerText = 'Bấm vào giờ chiếu để chọn ghế.';
-        container.innerHTML = movieSuats.map(s => `
-          <button type="button" onclick="selectShowtimeToBook(${s.ma_suat})" class="showtime-btn group">
-            <p class="text-lg font-extrabold text-white font-mono">${s.gio_bat_dau}</p>
-            <p class="text-xs text-slate-400 group-hover:text-blue-100">${escHtml(s.ten_phong)}, ${fmtDate(s.ngay_chieu || getLocalDateStr(1))}</p>
-          </button>`).join('');
+        const hasUpcoming = movieSuats.some(s => !isShowtimePast(s));
+        hint.innerText = hasUpcoming
+          ? 'Bấm vào giờ chiếu còn mở bán để chọn ghế.'
+          : 'Tất cả suất chiếu hiện tại của phim này đã qua giờ chiếu.';
+        container.innerHTML = movieSuats.map(s => {
+          const isPast = isShowtimePast(s);
+          if (isPast) {
+            return `
+              <button type="button" disabled title="Suất chiếu đã qua giờ chiếu, không thể đặt vé" class="showtime-btn opacity-40 cursor-not-allowed pointer-events-none">
+                <p class="text-lg font-extrabold text-slate-400 font-mono line-through">${s.gio_bat_dau}</p>
+                <p class="text-xs text-slate-500">${escHtml(s.ten_phong)}, ${fmtDate(s.ngay_chieu || getLocalDateStr(1))}</p>
+                <span class="inline-block mt-1 text-[10px] font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded">Đã qua giờ</span>
+              </button>`;
+          }
+          return `
+            <button type="button" onclick="selectShowtimeToBook(${s.ma_suat})" class="showtime-btn group">
+              <p class="text-lg font-extrabold text-white font-mono">${s.gio_bat_dau}</p>
+              <p class="text-xs text-slate-400 group-hover:text-blue-100">${escHtml(s.ten_phong)}, ${fmtDate(s.ngay_chieu || getLocalDateStr(1))}</p>
+            </button>`;
+        }).join('');
       }
 
       showView('viewShowtimes');
@@ -1397,6 +1422,11 @@
       const allSuats = DataStore.get('suat_chieus') || [];
       currentSuat = allSuats.find(s => s.ma_suat === maSuat);
       if (!currentSuat) return;
+
+      if (isShowtimePast(currentSuat)) {
+        alert('Suất chiếu này đã qua thời gian chiếu, không thể đặt vé!');
+        return;
+      }
 
       document.getElementById('seatScreenMovieTitle').innerText = currentSuat.ten_phim;
       document.getElementById('seatScreenRoomTitle').innerText = `${currentSuat.ten_phong} | Ngày: ${currentSuat.ngay_chieu || getLocalDateStr(1)} | Giờ: ${currentSuat.gio_bat_dau}`;
@@ -1669,6 +1699,11 @@
     // TIẾP TỤC SANG THANH TOÁN ONLINE (MÃ QR VIETQR)
     // ==========================================================
     function goToOnlinePayment() {
+      if (!currentSuat || isShowtimePast(currentSuat)) {
+        alert('Suất chiếu này đã qua giờ chiếu, không thể đặt vé!');
+        showView('viewShowtimes');
+        return;
+      }
       if (selectedSeats.length === 0) {
         alert('Vui lòng chọn ít nhất 1 ghế để tiếp tục đặt vé!');
         return;
@@ -1716,6 +1751,11 @@
       if (!currentSuat || selectedSeats.length === 0) {
         alert('Chưa có ghế nào được chọn!');
         showView('viewSeatBooking');
+        return;
+      }
+      if (isShowtimePast(currentSuat)) {
+        alert('Suất chiếu này đã qua giờ chiếu, không thể đặt vé!');
+        showView('viewShowtimes');
         return;
       }
 
@@ -2015,6 +2055,11 @@
 
       if (!user) {
         document.getElementById('loginErrorMsg').innerText = 'Email hoặc mật khẩu không chính xác!';
+        return;
+      }
+
+      if (user.trang_thai === 'BiKhoa') {
+        document.getElementById('loginErrorMsg').innerText = 'Tài khoản này đã bị khóa! Vui lòng liên hệ Quản lý rạp.';
         return;
       }
 

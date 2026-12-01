@@ -162,8 +162,8 @@
                 <span class="text-violet-300 font-bold">Đang giữ (10p)</span>
               </div>
               <div class="flex items-center gap-2">
-                <span class="w-4 h-4 rounded bg-red-600/80 inline-block"></span>
-                <span class="text-red-400">Đã bán</span>
+                <span class="w-4 h-4 rounded bg-slate-400/40 border border-slate-400/50 inline-block"></span>
+                <span class="text-slate-400">Đã bán</span>
               </div>
             </div>
           </div>
@@ -409,16 +409,6 @@
             <div id="qr-reader-file" class="hidden"></div>
           </div>
 
-          <!-- NÚT SOÁT NHANH VÉ MẪU ĐỂ TEST -->
-          <div class="bg-[#172346] p-3.5 rounded-xl border border-slate-700">
-            <p class="text-xs font-bold text-amber-400 mb-2 flex items-center gap-1.5">
-              <i class="fa-solid fa-flask"></i> Bấm nhanh vé mẫu để thử nghiệm soát vé:
-            </p>
-            <div id="quickScanSampleBtns" class="flex flex-wrap gap-2 text-xs">
-              <!-- Load nhanh các mã vé -->
-            </div>
-          </div>
-
           <!-- HỘP KẾT QUẢ SOÁT VÉ (VISUAL FEEDBACK) -->
           <div id="scanResultBox" class="hidden rounded-2xl p-5 border transition-all duration-300">
             <!-- Dynamic result HTML -->
@@ -605,16 +595,25 @@
       loadSuatChieuSelect();
       loadCombos();
       renderTicketTable();
-      renderQuickScanButtons();
       startStaffHoldTicker();
     });
 
     function checkStaffAuth() {
-      const user = DataStore.getCurrentUser();
+      let user = DataStore.getCurrentUser();
+      const accounts = DataStore.get('tai_khoans') || [];
+      if (user) {
+        const fresh = accounts.find(a => Number(a.ma_tk) === Number(user.ma_tk));
+        if (!fresh || fresh.trang_thai === 'BiKhoa') {
+          alert('Tài khoản của bạn đã bị khóa hoặc không còn hiệu lực!');
+          DataStore.logout();
+          return;
+        }
+        DataStore.setCurrentUser(fresh);
+        user = fresh;
+      }
       if (!user || (user.vai_tro !== 'NhanVien' && user.vai_tro !== 'QuanLy')) {
-        const accounts = DataStore.get('tai_khoans');
-        const staffAcc = accounts.find(a => a.vai_tro === 'NhanVien') || accounts[1];
-        DataStore.setCurrentUser(staffAcc);
+        const staffAcc = accounts.find(a => a.vai_tro === 'NhanVien' && a.trang_thai !== 'BiKhoa') || accounts.find(a => a.vai_tro === 'NhanVien');
+        if (staffAcc) DataStore.setCurrentUser(staffAcc);
       }
       const staffUser = DataStore.getCurrentUser();
       if (staffUser) {
@@ -648,7 +647,6 @@
       } else if (tabId === 'tabSoatVe') {
         document.getElementById('btnTabSoatVe').classList.add('active');
         document.getElementById('sectionSoatVe').classList.remove('hidden');
-        renderQuickScanButtons();
       }
     }
 
@@ -658,11 +656,16 @@
     function loadSuatChieuSelect() {
       const suats = DataStore.get('suat_chieus') || [];
       const sel = document.getElementById('staffSelectSuat');
-      sel.innerHTML = suats.map(s => `
-        <option value="${s.ma_suat}">${s.ten_phim} | ${s.ten_phong} | Ngày: ${s.ngay_chieu || '2026-11-19'} | Giờ: ${s.gio_bat_dau}</option>
-      `).join('');
+      const upcoming = suats.filter(s => !isShowtimePast(s));
+      sel.innerHTML = suats.map(s => {
+        const isPast = isShowtimePast(s);
+        return `<option value="${s.ma_suat}" ${isPast ? 'disabled' : ''}>${isPast ? '[Đã qua giờ] ' : ''}${s.ten_phim} | ${s.ten_phong} | Ngày: ${s.ngay_chieu || getLocalDateStr(1)} | Giờ: ${s.gio_bat_dau}</option>`;
+      }).join('');
 
-      if (suats.length > 0) {
+      if (upcoming.length > 0) {
+        sel.value = String(upcoming[0].ma_suat);
+        staffOnSelectSuatChieu();
+      } else if (suats.length > 0) {
         staffOnSelectSuatChieu();
       }
     }
@@ -753,6 +756,10 @@
 
     function staffToggleSeat(seatId, isVip) {
       if (!currentSuat) return;
+      if (isShowtimePast(currentSuat)) {
+        alert('Suất chiếu này đã qua giờ chiếu, không thể bán vé!');
+        return;
+      }
       const idx = selectedSeats.indexOf(seatId);
       if (idx > -1) {
         selectedSeats.splice(idx, 1);
@@ -931,6 +938,10 @@
     }
 
     function staffCompleteOrder() {
+      if (!currentSuat || isShowtimePast(currentSuat)) {
+        alert('Suất chiếu này đã qua giờ chiếu, không thể bán vé!');
+        return;
+      }
       if (selectedSeats.length === 0) {
         alert('Vui lòng chọn ít nhất 1 ghế cho khách!');
         return;
@@ -1023,7 +1034,6 @@
       renderSeatMatrix();
       updateStaffBill();
       renderTicketTable();
-      renderQuickScanButtons();
     }
 
     function openPrintTicketModal(order) {
@@ -1229,28 +1239,6 @@
       } catch (e) {}
     }
 
-    function renderQuickScanButtons() {
-      const orders = DataStore.get('don_dat_ves') || [];
-      const container = document.getElementById('quickScanSampleBtns');
-      if (!container) return;
-
-      if (orders.length === 0) {
-        container.innerHTML = '<span class="text-slate-400">Chưa có vé trong hệ thống.</span>';
-        return;
-      }
-
-      container.innerHTML = orders.slice(0, 6).map(o => `
-        <button type="button" onclick="quickFillScan('${o.ma_don}')" class="px-2.5 py-1 rounded bg-[#0e1738] border border-slate-600 hover:border-emerald-400 text-slate-200 transition font-mono">
-          ${o.ma_don} (${o.da_soat ? '✓ Đã soát' : 'Chưa soát'})
-        </button>
-      `).join('');
-    }
-
-    function quickFillScan(code) {
-      document.getElementById('scanCodeInput').value = code;
-      handleScanTicket(null, code);
-    }
-
     function handleScanTicket(e, directCode) {
       if (e) e.preventDefault();
       const code = (directCode || document.getElementById('scanCodeInput').value).trim();
@@ -1362,7 +1350,6 @@
 
       addScanLog(order.ma_don, 'Thành công (Hợp lệ)');
       renderTicketTable();
-      renderQuickScanButtons();
     }
 
     function addScanLog(code, status) {

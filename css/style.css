@@ -108,10 +108,10 @@ button { cursor: pointer; font-family: inherit; }
   transform: scale(1.08);
 }
 .seat-sold {
-  background: #1e293b !important;
-  color: #64748b !important;
-  border-color: #334155 !important;
-  opacity: 0.5;
+  background: rgba(148, 163, 184, 0.35) !important;
+  color: #cbd5e1 !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  opacity: 0.75;
   cursor: not-allowed !important;
   transform: none !important;
 }

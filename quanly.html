@@ -828,7 +828,7 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-slate-300 mb-1 font-bold">Vai trò hệ thống:</label>
+            <label class="block text-slate-300 mb-1 font-bold">Vai trò hệ thống: <span id="staffRoleNotice" class="text-[10px] text-amber-400 font-normal"></span></label>
             <select id="staffRoleSelect" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500 font-bold">
               <option value="NhanVien">Nhân viên (nhanvien.html)</option>
               <option value="QuanLy">Quản lý (quanly.html)</option>
@@ -872,11 +872,21 @@
     });
 
     function checkAdminAuth() {
-      const user = DataStore.getCurrentUser();
+      let user = DataStore.getCurrentUser();
+      const accounts = DataStore.get('tai_khoans') || [];
+      if (user) {
+        const fresh = accounts.find(a => Number(a.ma_tk) === Number(user.ma_tk));
+        if (!fresh || fresh.trang_thai === 'BiKhoa') {
+          alert('Tài khoản quản trị này đã bị khóa hoặc không còn tồn tại!');
+          DataStore.logout();
+          return;
+        }
+        DataStore.setCurrentUser(fresh);
+        user = fresh;
+      }
       if (!user || user.vai_tro !== 'QuanLy') {
-        const accounts = DataStore.get('tai_khoans');
-        const adminAcc = accounts.find(a => a.vai_tro === 'QuanLy') || accounts[3];
-        DataStore.setCurrentUser(adminAcc);
+        const adminAcc = accounts.find(a => a.vai_tro === 'QuanLy' && a.trang_thai !== 'BiKhoa') || accounts.find(a => a.vai_tro === 'QuanLy');
+        if (adminAcc) DataStore.setCurrentUser(adminAcc);
       }
     }
 
@@ -1702,17 +1712,24 @@
     }
 
     // ==========================================================
-    // QUẢN LÝ NHÂN VIÊN & KHÁCH HÀNG (THÊM / SỬA / XÓA)
+    // QUẢN LÝ NHÂN VIÊN & KHÁCH HÀNG (THÊM / SỬA / KHÓA / XÓA)
     // ==========================================================
     function renderAdminStaff() {
       const accounts = DataStore.get('tai_khoans') || [];
       const staffList = accounts.filter(a => a.vai_tro === 'NhanVien' || a.vai_tro === 'QuanLy');
       const tbody = document.getElementById('adminStaffTableBody');
       if (!tbody) return;
+      const me = DataStore.getCurrentUser();
 
-      tbody.innerHTML = staffList.map(a => `
-        <tr class="hover:bg-slate-800/40">
-          <td class="p-3.5 font-bold text-white">${a.ho_ten || 'Nhân viên'}</td>
+      tbody.innerHTML = staffList.map(a => {
+        const isSelf = me && Number(me.ma_tk) === Number(a.ma_tk);
+        const isLocked = a.trang_thai === 'BiKhoa';
+        return `
+        <tr class="hover:bg-slate-800/40 ${isLocked ? 'opacity-70' : ''}">
+          <td class="p-3.5 font-bold text-white">
+            ${a.ho_ten || 'Nhân viên'}
+            ${isSelf ? '<span class="ml-1.5 text-[10px] bg-blue-500/20 text-blue-300 border border-blue-500/30 px-1.5 py-0.5 rounded font-bold">Bạn</span>' : ''}
+          </td>
           <td class="p-3.5 font-mono text-slate-300">${a.email}</td>
           <td class="p-3.5 text-slate-400">${a.chuc_vu || 'Nhân viên'}</td>
           <td class="p-3.5">
@@ -1721,15 +1738,25 @@
             </span>
           </td>
           <td class="p-3.5 font-mono text-amber-400 font-bold">${a.ma_nv_code || '-'}</td>
-          <td class="p-3.5 text-center"><span class="bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded">Hoạt Động</span></td>
+          <td class="p-3.5 text-center">
+            <span class="${isLocked ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'} text-[10px] font-bold px-2 py-0.5 rounded">
+              ${isLocked ? 'Đã Khóa' : 'Hoạt Động'}
+            </span>
+          </td>
           <td class="p-3.5 text-center">
             <div class="flex items-center justify-center gap-2">
               <button onclick="editStaff(${a.ma_tk})" class="text-blue-400 hover:underline">Sửa</button>
-              <button onclick="deleteStaff(${a.ma_tk})" class="text-red-400 hover:underline">Xóa</button>
+              ${!isSelf ? `
+                <button onclick="toggleLockAccount(${a.ma_tk}, 'staff')" class="${isLocked ? 'text-emerald-400' : 'text-amber-400'} hover:underline">
+                  ${isLocked ? 'Mở khóa' : 'Khóa'}
+                </button>
+                <button onclick="deleteStaff(${a.ma_tk})" class="text-red-400 hover:underline">Xóa</button>
+              ` : '<span class="text-[10px] text-slate-500 italic">(Đang đăng nhập)</span>'}
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openAddStaffModal() {
@@ -1752,6 +1779,14 @@
         document.getElementById('staffCodeNotice').innerText = '(Mã tự động sinh, không sửa)';
       }
 
+      const roleSelect = document.getElementById('staffRoleSelect');
+      roleSelect.value = 'NhanVien';
+      roleSelect.disabled = false;
+      roleSelect.className = 'w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500 font-bold';
+      if (document.getElementById('staffRoleNotice')) {
+        document.getElementById('staffRoleNotice').innerText = '';
+      }
+
       document.getElementById('staffTitleInput').value = 'NV Bán vé & Soát vé';
       document.getElementById('staffModal').classList.remove('hidden');
     }
@@ -1760,6 +1795,8 @@
       const accounts = DataStore.get('tai_khoans') || [];
       const a = accounts.find(x => x.ma_tk === maTk);
       if (!a) return;
+      const me = DataStore.getCurrentUser();
+      const isSelf = me && Number(me.ma_tk) === Number(a.ma_tk);
 
       document.getElementById('editStaffId').value = a.ma_tk;
       document.getElementById('staffModalTitle').innerText = 'Chỉnh Sửa Thông Tin Nhân Viên';
@@ -1775,7 +1812,16 @@
         document.getElementById('staffCodeNotice').innerText = '(Mã cố định không được sửa)';
       }
 
-      document.getElementById('staffRoleSelect').value = a.vai_tro;
+      const roleSelect = document.getElementById('staffRoleSelect');
+      roleSelect.value = a.vai_tro;
+      roleSelect.disabled = isSelf;
+      roleSelect.className = isSelf
+        ? 'w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-slate-400 font-bold cursor-not-allowed opacity-80'
+        : 'w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500 font-bold';
+      if (document.getElementById('staffRoleNotice')) {
+        document.getElementById('staffRoleNotice').innerText = isSelf ? '(Không thể tự sửa vai trò)' : '';
+      }
+
       document.getElementById('staffTitleInput').value = a.chuc_vu || '';
       document.getElementById('staffModal').classList.remove('hidden');
     }
@@ -1795,18 +1841,34 @@
       const title = document.getElementById('staffTitleInput').value.trim();
 
       const accounts = DataStore.get('tai_khoans') || [];
+      const me = DataStore.getCurrentUser();
 
       if (editId) {
-        const a = accounts.find(x => x.ma_tk === parseInt(editId));
+        const targetId = parseInt(editId);
+        if (accounts.some(x => x.ma_tk !== targetId && x.email && x.email.toLowerCase() === email.toLowerCase())) {
+          alert('Email này đã thuộc về tài khoản khác!');
+          return;
+        }
+        const a = accounts.find(x => x.ma_tk === targetId);
         if (a) {
+          const isSelf = me && Number(me.ma_tk) === Number(a.ma_tk);
           a.ho_ten = name;
           a.email = email;
           a.mat_khau = pass;
-          // Mã nhân viên cố định, không được sửa
-          a.vai_tro = role;
+          // Admin không thể tự sửa vai trò của chính mình
+          if (!isSelf) {
+            a.vai_tro = role;
+          }
           a.chuc_vu = title;
+          if (isSelf) {
+            DataStore.setCurrentUser(a);
+          }
         }
       } else {
+        if (accounts.some(x => x.email && x.email.toLowerCase() === email.toLowerCase())) {
+          alert('Email này đã tồn tại trong hệ thống!');
+          return;
+        }
         const newId = accounts.length > 0 ? Math.max(...accounts.map(x => x.ma_tk)) + 1 : 1;
         accounts.push({
           ma_tk: newId,
@@ -1828,11 +1890,37 @@
     }
 
     function deleteStaff(maTk) {
+      const me = DataStore.getCurrentUser();
+      if (me && Number(me.ma_tk) === Number(maTk)) {
+        alert('Bạn không thể tự xóa tài khoản Admin của chính mình!');
+        return;
+      }
       if (!confirm('Bạn có chắc muốn xóa nhân viên này?')) return;
       let accounts = DataStore.get('tai_khoans') || [];
       accounts = accounts.filter(x => x.ma_tk !== maTk);
       DataStore.set('tai_khoans', accounts);
       renderAdminStaff();
+    }
+
+    function toggleLockAccount(maTk, type) {
+      const me = DataStore.getCurrentUser();
+      if (me && Number(me.ma_tk) === Number(maTk)) {
+        alert('Bạn không thể tự khóa tài khoản của chính mình!');
+        return;
+      }
+      const accounts = DataStore.get('tai_khoans') || [];
+      const acc = accounts.find(x => Number(x.ma_tk) === Number(maTk));
+      if (!acc) return;
+
+      const isCurrentlyLocked = acc.trang_thai === 'BiKhoa';
+      const actionTxt = isCurrentlyLocked ? 'mở khóa' : 'khóa';
+      if (!confirm(`Bạn có chắc chắn muốn ${actionTxt} tài khoản "${acc.ho_ten || acc.email}" không?`)) return;
+
+      acc.trang_thai = isCurrentlyLocked ? 'HoatDong' : 'BiKhoa';
+      DataStore.set('tai_khoans', accounts);
+      if (type === 'staff') renderAdminStaff();
+      else renderAdminCustomerAccounts();
+      alert(`Đã ${actionTxt} tài khoản thành công!`);
     }
 
     // QUẢN LÝ TÀI KHOẢN KHÁCH HÀNG
@@ -1850,18 +1938,30 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map(c => `
-        <tr class="hover:bg-slate-800/40">
+      tbody.innerHTML = filtered.map(c => {
+        const isLocked = c.trang_thai === 'BiKhoa';
+        return `
+        <tr class="hover:bg-slate-800/40 ${isLocked ? 'opacity-70' : ''}">
           <td class="p-3.5 font-bold text-white">${c.ho_ten || 'Khách hàng'}</td>
           <td class="p-3.5 font-mono text-slate-300">${c.email}</td>
           <td class="p-3.5 text-slate-400">${c.sdt || '-'}</td>
           <td class="p-3.5 font-mono text-emerald-400 font-bold">${c.ma_so_sv_cb ? `<span class="bg-emerald-500/20 px-2 py-0.5 rounded">${c.ma_so_sv_cb}</span>` : '<span class="text-slate-500">Khách vãng lai</span>'}</td>
-          <td class="p-3.5 text-center"><span class="bg-emerald-500/20 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded">Hoạt Động</span></td>
           <td class="p-3.5 text-center">
-            <button onclick="deleteCustomer(${c.ma_tk})" class="text-red-400 hover:underline">Xóa tài khoản</button>
+            <span class="${isLocked ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'} text-[10px] font-bold px-2 py-0.5 rounded">
+              ${isLocked ? 'Đã Khóa' : 'Hoạt Động'}
+            </span>
+          </td>
+          <td class="p-3.5 text-center">
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="toggleLockAccount(${c.ma_tk}, 'customer')" class="${isLocked ? 'text-emerald-400' : 'text-amber-400'} hover:underline">
+                ${isLocked ? 'Mở khóa' : 'Khóa'}
+              </button>
+              <button onclick="deleteCustomer(${c.ma_tk})" class="text-red-400 hover:underline">Xóa tài khoản</button>
+            </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function deleteCustomer(maTk) {

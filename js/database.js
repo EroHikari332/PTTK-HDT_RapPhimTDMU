@@ -529,6 +529,27 @@ const DataStore = {
         this.set(tbl, SEED_DATA_V3[tbl]);
       }
     });
+
+    // Đảm bảo luôn tồn tại tài khoản Admin mặc định (phòng trường hợp bị xóa trước đó)
+    try {
+      const accounts = this.get('tai_khoans') || [];
+      const hasDefaultAdmin = accounts.some(a => a.email && a.email.toLowerCase() === 'admin@tdmu.edu.vn');
+      if (!hasDefaultAdmin) {
+        const nextId = accounts.length > 0 ? Math.max(...accounts.map(a => Number(a.ma_tk) || 0)) + 1 : 4;
+        accounts.push({
+          ma_tk: nextId,
+          email: 'admin@tdmu.edu.vn',
+          sdt: '0901000001',
+          mat_khau: '123456',
+          vai_tro: 'QuanLy',
+          trang_thai: 'HoatDong',
+          ho_ten: 'Trần Ngọc Vĩnh Phong',
+          chuc_vu: 'Quản lý rạp',
+          ma_nv_code: 'QL001'
+        });
+        this.set('tai_khoans', accounts);
+      }
+    } catch (e) {}
   }
 };
 
@@ -732,6 +753,22 @@ function getOrderShowtimeDate(order) {
   const mm = parts[1].padStart(2, '0');
   const dt = new Date(`${dateStr}T${hh}:${mm}:00`);
   return isNaN(dt.getTime()) ? null : dt;
+}
+
+function getShowtimeDateTime(suat) {
+  if (!suat) return null;
+  const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(suat.ngay_chieu || '') ? suat.ngay_chieu : SEED_TOMORROW_STR;
+  const timeMatch = String(suat.gio_bat_dau || '00:00').match(/(\d{1,2}):(\d{2})/);
+  const hh = timeMatch ? timeMatch[1].padStart(2, '0') : '00';
+  const mm = timeMatch ? timeMatch[2].padStart(2, '0') : '00';
+  const dt = new Date(`${dateStr}T${hh}:${mm}:00`);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function isShowtimePast(suat) {
+  const dt = getShowtimeDateTime(suat);
+  if (!dt) return false;
+  return dt.getTime() <= Date.now();
 }
 
 function canCancelOrder(order) {
