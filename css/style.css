@@ -115,6 +115,13 @@ button { cursor: pointer; font-family: inherit; }
   cursor: not-allowed !important;
   transform: none !important;
 }
+.seat-held {
+  background: rgba(139, 92, 246, 0.25) !important;
+  color: #ddd6fe !important;
+  border: 1px dashed #a78bfa !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
 
 /* Modal */
 .modal-overlay {

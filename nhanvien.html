@@ -59,7 +59,7 @@
         </button>
         <button onclick="switchTab('tabTraCuu')" id="btnTabTraCuu" class="tab-btn px-4 py-2 rounded-lg text-slate-300 hover:text-white transition flex items-center gap-2">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <span>Tra Cứu & Đổi Vé</span>
+          <span>Tra Cứu & In Vé</span>
         </button>
         <button onclick="switchTab('tabSoatVe')" id="btnTabSoatVe" class="tab-btn px-4 py-2 rounded-lg text-slate-300 hover:text-white transition flex items-center gap-2">
           <i class="fa-solid fa-qrcode text-emerald-400"></i>
@@ -158,10 +158,22 @@
                 <span class="text-blue-300 font-bold">Đang chọn</span>
               </div>
               <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-violet-500/30 border border-dashed border-violet-400 inline-block"></span>
+                <span class="text-violet-300 font-bold">Đang giữ (10p)</span>
+              </div>
+              <div class="flex items-center gap-2">
                 <span class="w-4 h-4 rounded bg-red-600/80 inline-block"></span>
                 <span class="text-red-400">Đã bán</span>
               </div>
             </div>
+          </div>
+
+          <div id="staffSeatHoldTimerBar" class="hidden mt-4 p-2.5 bg-amber-500/15 border border-amber-500/40 rounded-xl text-xs flex items-center justify-between text-amber-200">
+            <span class="flex items-center gap-2 font-semibold">
+              <i class="fa-solid fa-hourglass-half text-amber-400 animate-pulse"></i>
+              Đang giữ ghế tại quầy (tự động nhả sau):
+            </span>
+            <span id="staffSeatHoldCountdown" class="font-mono font-extrabold text-sm text-amber-400 bg-black/30 px-2.5 py-0.5 rounded-lg">10:00</span>
           </div>
 
           <div class="mt-4 p-3 bg-[#172346] rounded-xl text-xs text-slate-400 flex items-center justify-between">
@@ -526,6 +538,67 @@
     let comboQuantities = {};
     let appliedVoucher = null;
     let scanHistory = [];
+    let staffHoldExpiresAt = null;
+    let staffHoldTicker = null;
+    let staffLastHoldSnapshot = '';
+
+    function startStaffHoldTicker() {
+      if (staffHoldTicker) clearInterval(staffHoldTicker);
+      staffHoldTicker = setInterval(() => {
+        if (!currentSuat) return;
+        const allHolds = SeatHoldManager.getAll();
+        const suatHolds = allHolds[currentSuat.ma_suat] || {};
+        const snap = JSON.stringify(suatHolds);
+
+        if (selectedSeats.length > 0) {
+          const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'staff', null);
+          if (myHolds.seats.length === 0 || !staffHoldExpiresAt || staffHoldExpiresAt <= Date.now()) {
+            selectedSeats = [];
+            staffHoldExpiresAt = null;
+            updateStaffHoldTimerUI();
+            renderSeatMatrix();
+            updateStaffBill();
+            alert('Hết thời gian giữ ghế 10 phút tại quầy! Các ghế đã chọn được tự động nhả ra.');
+            staffLastHoldSnapshot = JSON.stringify(SeatHoldManager.getAll()[currentSuat.ma_suat] || {});
+            return;
+          }
+          selectedSeats = selectedSeats.filter(s => myHolds.seats.includes(s));
+        }
+
+        if (snap !== staffLastHoldSnapshot) {
+          staffLastHoldSnapshot = snap;
+          renderSeatMatrix();
+        }
+        updateStaffHoldTimerUI();
+      }, 1000);
+    }
+
+    function updateStaffHoldTimerUI() {
+      const bar = document.getElementById('staffSeatHoldTimerBar');
+      const clock = document.getElementById('staffSeatHoldCountdown');
+      if (selectedSeats.length > 0 && staffHoldExpiresAt && staffHoldExpiresAt > Date.now()) {
+        if (bar) bar.classList.remove('hidden');
+        if (clock) clock.innerText = SeatHoldManager.formatRemaining(staffHoldExpiresAt);
+      } else {
+        if (bar) bar.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key && (e.key.includes('ghe_dang_giu') || e.key.includes('ghe_da_ban'))) {
+        if (currentSuat) {
+          const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'staff', null);
+          const soldMap = DataStore.get('ghe_da_ban') || {};
+          const soldSeats = soldMap[currentSuat.ma_suat] || [];
+          selectedSeats = selectedSeats.filter(s => !soldSeats.includes(s) && myHolds.seats.includes(s));
+          staffHoldExpiresAt = myHolds.earliestExpiresAt;
+          renderSeatMatrix();
+          updateStaffBill();
+          updateStaffHoldTimerUI();
+        }
+        renderTicketTable();
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       checkStaffAuth();
@@ -533,6 +606,7 @@
       loadCombos();
       renderTicketTable();
       renderQuickScanButtons();
+      startStaffHoldTicker();
     });
 
     function checkStaffAuth() {
@@ -604,9 +678,12 @@
         <i class="fa-solid fa-ticket text-amber-400"></i>
         ${currentSuat.ten_phim}
       `;
-      document.getElementById('staffScreenPhimSub').innerText = `${currentSuat.ten_phong} | Ngày: ${currentSuat.ngay_chieu || '2026-11-19'} | Giờ: ${currentSuat.gio_bat_dau} | 40 ghế tiêu chuẩn`;
+      document.getElementById('staffScreenPhimSub').innerText = `${currentSuat.ten_phong} | Ngày: ${currentSuat.ngay_chieu || getLocalDateStr(1)} | Giờ: ${currentSuat.gio_bat_dau} | 40 ghế tiêu chuẩn`;
 
-      selectedSeats = [];
+      const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'staff', null);
+      selectedSeats = [...myHolds.seats];
+      staffHoldExpiresAt = myHolds.earliestExpiresAt;
+
       appliedVoucher = null;
       const staffVoucherInp = document.getElementById('staffVoucherInput');
       if (staffVoucherInp) staffVoucherInp.value = '';
@@ -614,6 +691,7 @@
       if (staffVoucherMsg) staffVoucherMsg.innerText = '';
       renderSeatMatrix();
       updateStaffBill();
+      updateStaffHoldTimerUI();
     }
 
     function renderSeatMatrix() {
@@ -627,6 +705,11 @@
       const baoTriMap = DataStore.get('ghe_bao_tri') || {};
       const baoTriSeats = (currentSuat && baoTriMap[currentSuat.ma_phong]) || [];
 
+      // Kiểm tra ghế đang được giữ 10 phút
+      const allHolds = SeatHoldManager.getAll();
+      const suatHolds = (currentSuat && allHolds[currentSuat.ma_suat]) || {};
+      staffLastHoldSnapshot = JSON.stringify(suatHolds);
+
       const rows = ['A', 'B', 'C', 'D', 'E'];
       for (let r = 0; r < rows.length; r++) {
         const rowChar = rows[r];
@@ -636,6 +719,8 @@
           const seatId = `${rowChar}${col}`;
           const isSold = soldSeats.includes(seatId);
           const isBaoTri = baoTriSeats.includes(seatId);
+          const holdInfo = suatHolds[seatId];
+          const isHeldByOther = holdInfo && !SeatHoldManager.isMine(holdInfo, 'staff', null);
           const isSelected = selectedSeats.includes(seatId);
 
           const btn = document.createElement('button');
@@ -647,10 +732,15 @@
           if (isSold) {
             btn.classList.add('seat-sold');
             btn.disabled = true;
+            btn.title = `Ghế ${seatId} đã bán`;
           } else if (isBaoTri) {
             btn.classList.add('opacity-30', 'cursor-not-allowed', 'bg-slate-800');
             btn.disabled = true;
             btn.title = `Ghế ${seatId} đang bảo trì`;
+          } else if (isHeldByOther) {
+            btn.classList.add('seat-held');
+            btn.disabled = true;
+            btn.title = `Ghế ${seatId} đang được khách giữ (còn ${SeatHoldManager.formatRemaining(holdInfo.expiresAt)})`;
           } else if (isSelected) {
             btn.classList.add('seat-selected');
           }
@@ -662,18 +752,39 @@
     }
 
     function staffToggleSeat(seatId, isVip) {
+      if (!currentSuat) return;
       const idx = selectedSeats.indexOf(seatId);
       if (idx > -1) {
         selectedSeats.splice(idx, 1);
+        SeatHoldManager.releaseSeat(currentSuat.ma_suat, seatId, 'staff', null);
+        if (selectedSeats.length === 0) {
+          staffHoldExpiresAt = null;
+        }
       } else {
         if (selectedSeats.length >= 8) {
           alert('Tối đa mỗi lượt bán vé tại quầy là 8 ghế!');
           return;
         }
+        const targetExpire = (selectedSeats.length > 0 && staffHoldExpiresAt && staffHoldExpiresAt > Date.now())
+          ? staffHoldExpiresAt
+          : (Date.now() + SeatHoldManager.HOLD_DURATION_MS);
+
+        const res = SeatHoldManager.holdSeat(currentSuat.ma_suat, seatId, 'staff', null, targetExpire);
+        if (!res.ok) {
+          if (res.reason === 'sold') {
+            alert(`Ghế ${seatId} đã được bán!`);
+          } else {
+            alert(`Ghế ${seatId} đang được khách giữ (còn ${SeatHoldManager.formatRemaining(res.expiresAt)})! Vui lòng chọn ghế khác.`);
+          }
+          renderSeatMatrix();
+          return;
+        }
+        staffHoldExpiresAt = res.expiresAt;
         selectedSeats.push(seatId);
       }
       renderSeatMatrix();
       updateStaffBill();
+      updateStaffHoldTimerUI();
     }
 
     function loadCombos() {
@@ -825,6 +936,19 @@
         return;
       }
 
+      const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'staff', null);
+      const soldMapCheck = DataStore.get('ghe_da_ban') || {};
+      const soldCheck = soldMapCheck[currentSuat.ma_suat] || [];
+      if (!staffHoldExpiresAt || staffHoldExpiresAt <= Date.now() || selectedSeats.some(s => soldCheck.includes(s) || !myHolds.seats.includes(s))) {
+        selectedSeats = [];
+        staffHoldExpiresAt = null;
+        updateStaffHoldTimerUI();
+        renderSeatMatrix();
+        updateStaffBill();
+        alert('Hết thời gian giữ ghế 10 phút hoặc ghế đã được đặt! Vui lòng chọn lại ghế.');
+        return;
+      }
+
       const total = getStaffCurrentTotal();
       const payMethod = document.querySelector('input[name="staffPayMethod"]:checked').value;
 
@@ -849,13 +973,15 @@
         }
       });
 
-      const showDate = currentSuat.ngay_chieu || '2026-11-19';
+      const showDate = currentSuat.ngay_chieu || getLocalDateStr(1);
 
       const newOrder = {
         ma_don: maDon,
+        ma_suat: currentSuat.ma_suat,
         ten_phim: currentSuat.ten_phim,
         suat_chieu: `${currentSuat.gio_bat_dau} - ${showDate}`,
         ngay_chieu: showDate,
+        gio_bat_dau: currentSuat.gio_bat_dau,
         phong: currentSuat.ten_phong,
         ghe: [...selectedSeats],
         combos: chosenCombos,
@@ -876,11 +1002,14 @@
       const soldMap = DataStore.get('ghe_da_ban') || {};
       soldMap[currentSuat.ma_suat] = (soldMap[currentSuat.ma_suat] || []).concat(selectedSeats);
       DataStore.set('ghe_da_ban', soldMap);
+      SeatHoldManager.releaseSeats(currentSuat.ma_suat, selectedSeats, 'staff', null);
 
       openPrintTicketModal(newOrder);
 
       selectedSeats = [];
+      staffHoldExpiresAt = null;
       appliedVoucher = null;
+      updateStaffHoldTimerUI();
       const staffVoucherInp = document.getElementById('staffVoucherInput');
       if (staffVoucherInp) staffVoucherInp.value = '';
       const staffVoucherMsg = document.getElementById('staffVoucherMsg');
@@ -970,9 +1099,6 @@
                 <button onclick="reprintTicket('${o.ma_don}')" title="In lại vé có QR" class="px-2.5 py-1 bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white rounded-lg transition text-xs flex items-center gap-1">
                   <i class="fa-solid fa-print"></i> In lại
                 </button>
-                <button onclick="cancelTicketByStaff('${o.ma_don}')" title="Hủy vé" ${o.da_soat || o.trang_thai === 'Đã hủy' ? 'disabled class="opacity-40 cursor-not-allowed px-2.5 py-1 bg-red-600/20 text-red-400 rounded-lg text-xs"' : 'class="px-2.5 py-1 bg-red-600/30 hover:bg-red-600 text-red-300 hover:text-white rounded-lg transition text-xs"'}>
-                  <i class="fa-solid fa-ban"></i> Hủy
-                </button>
               </div>
             </td>
           </tr>
@@ -984,18 +1110,6 @@
       const orders = DataStore.get('don_dat_ves') || [];
       const order = orders.find(o => o.ma_don === maDon);
       if (order) openPrintTicketModal(order);
-    }
-
-    function cancelTicketByStaff(maDon) {
-      if (!confirm(`Bạn có chắc chắn muốn hủy đơn vé ${maDon} không?`)) return;
-      const orders = DataStore.get('don_dat_ves') || [];
-      const order = orders.find(o => o.ma_don === maDon);
-      if (order) {
-        order.trang_thai = 'Đã hủy';
-        DataStore.set('don_dat_ves', orders);
-        renderTicketTable();
-        alert(`Đã hủy vé ${maDon} thành công!`);
-      }
     }
 
     // ==========================================================

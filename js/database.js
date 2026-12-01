@@ -10,7 +10,19 @@
 'use strict';
 
 // VERSION KEY: Tăng số này để tự động reset toàn bộ dữ liệu
-const DB_VERSION = 'TDMU_DB_VERSION_6';
+const DB_VERSION = 'TDMU_DB_VERSION_7';
+
+function getLocalDateStr(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+const SEED_TODAY_STR = getLocalDateStr(0);
+const SEED_TOMORROW_STR = getLocalDateStr(1);
 
 const SEED_DATA_V3 = {
   // 1. Rạp
@@ -44,9 +56,9 @@ const SEED_DATA_V3 = {
     { ma_combo: 3, ten_combo: 'Combo Đặc Biệt (Bắp lớn + 2 Nước + Snack)', ten: 'Combo Đặc Biệt (Bắp lớn + 2 Nước + Snack)', mo_ta: '1 Bắp phô mai lớn + 2 Ly nước ngọt + 1 Snack khoai tây', gia: 120000, trang_thai: 'DangBan' }
   ],
 
-  // 5. Khuyến mãi: CHỈ CÓ MÃ SINH VIÊN 10%, BỎ CÁN BỘ
+  // 5. Khuyến mãi: SVTDMU10 dùng vô hạn cho tài khoản sinh viên
   khuyen_mais: [
-    { ma_km: 1, ma_code: 'SVTDMU10', ten_km: 'Ưu đãi Sinh viên TDMU 10%', loai_giam: 'PhanTram', gia_tri: 10, chi_sv: true, mo_ta: 'Giảm 10% cho tài khoản có mã số sinh viên TDMU', trang_thai: 'HoatDong' }
+    { ma_km: 1, ma_code: 'SVTDMU10', ten_km: 'Ưu đãi Sinh viên TDMU 10%', loai_giam: 'PhanTram', gia_tri: 10, chi_sv: true, vo_han: true, mo_ta: 'Giảm 10% vô hạn cho tài khoản có mã số sinh viên TDMU', trang_thai: 'HoatDong' }
   ],
 
   // 6. Tài khoản đăng nhập (Khách hàng, Nhân viên, Quản trị)
@@ -191,14 +203,14 @@ const SEED_DATA_V3 = {
 
   // 9. Suất chiếu
   suat_chieus: [
-    { ma_suat: 1, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 1, ten_phong: 'Phòng 01', ngay_chieu: '2026-11-19', gio_bat_dau: '09:30', gio_ket_thuc: '11:20', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'DangChieu' },
-    { ma_suat: 2, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 1, ten_phong: 'Phòng 01', ngay_chieu: '2026-11-19', gio_bat_dau: '13:15', gio_ket_thuc: '15:05', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' },
-    { ma_suat: 3, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 2, ten_phong: 'Phòng 02', ngay_chieu: '2026-11-19', gio_bat_dau: '16:45', gio_ket_thuc: '18:35', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' },
-    { ma_suat: 4, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 3, ten_phong: 'Phòng 03', ngay_chieu: '2026-11-19', gio_bat_dau: '20:00', gio_ket_thuc: '21:50', bang_gia: 'Suất Cuối Tuần Bom Tấn', trang_thai: 'SapChieu' },
-    { ma_suat: 5, ma_phim: 2, ten_phim: 'Mai', ma_phong: 2, ten_phong: 'Phòng 02', ngay_chieu: '2026-11-19', gio_bat_dau: '10:00', gio_ket_thuc: '12:11', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'DangChieu' },
-    { ma_suat: 6, ma_phim: 2, ten_phim: 'Mai', ma_phong: 2, ten_phong: 'Phòng 02', ngay_chieu: '2026-11-19', gio_bat_dau: '14:30', gio_ket_thuc: '16:41', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' },
-    { ma_suat: 7, ma_phim: 3, ten_phim: 'Lật Mặt 7: Một Điều Ước', ma_phong: 3, ten_phong: 'Phòng 03', ngay_chieu: '2026-11-19', gio_bat_dau: '10:30', gio_ket_thuc: '12:48', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'DangChieu' },
-    { ma_suat: 8, ma_phim: 3, ten_phim: 'Lật Mặt 7: Một Điều Ước', ma_phong: 1, ten_phong: 'Phòng 01', ngay_chieu: '2026-11-19', gio_bat_dau: '15:30', gio_ket_thuc: '17:48', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' }
+    { ma_suat: 1, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 1, ten_phong: 'Phòng 01', ngay_chieu: SEED_TODAY_STR, gio_bat_dau: '09:30', gio_ket_thuc: '11:20', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'DangChieu' },
+    { ma_suat: 2, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 1, ten_phong: 'Phòng 01', ngay_chieu: SEED_TOMORROW_STR, gio_bat_dau: '13:15', gio_ket_thuc: '15:05', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' },
+    { ma_suat: 3, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 2, ten_phong: 'Phòng 02', ngay_chieu: SEED_TOMORROW_STR, gio_bat_dau: '16:45', gio_ket_thuc: '18:35', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' },
+    { ma_suat: 4, ma_phim: 1, ten_phim: 'Đất Rừng Phương Nam', ma_phong: 3, ten_phong: 'Phòng 03', ngay_chieu: SEED_TOMORROW_STR, gio_bat_dau: '20:00', gio_ket_thuc: '21:50', bang_gia: 'Suất Cuối Tuần Bom Tấn', trang_thai: 'SapChieu' },
+    { ma_suat: 5, ma_phim: 2, ten_phim: 'Mai', ma_phong: 2, ten_phong: 'Phòng 02', ngay_chieu: SEED_TOMORROW_STR, gio_bat_dau: '10:00', gio_ket_thuc: '12:11', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'DangChieu' },
+    { ma_suat: 6, ma_phim: 2, ten_phim: 'Mai', ma_phong: 2, ten_phong: 'Phòng 02', ngay_chieu: SEED_TOMORROW_STR, gio_bat_dau: '14:30', gio_ket_thuc: '16:41', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' },
+    { ma_suat: 7, ma_phim: 3, ten_phim: 'Lật Mặt 7: Một Điều Ước', ma_phong: 3, ten_phong: 'Phòng 03', ngay_chieu: SEED_TOMORROW_STR, gio_bat_dau: '10:30', gio_ket_thuc: '12:48', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'DangChieu' },
+    { ma_suat: 8, ma_phim: 3, ten_phim: 'Lật Mặt 7: Một Điều Ước', ma_phong: 1, ten_phong: 'Phòng 01', ngay_chieu: SEED_TOMORROW_STR, gio_bat_dau: '15:30', gio_ket_thuc: '17:48', bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu' }
   ],
 
   // 10. Ghế đã bán cho các suất chiếu
@@ -223,9 +235,11 @@ const SEED_DATA_V3 = {
   don_dat_ves: [
     {
       ma_don: 'TDMU-341170',
+      ma_suat: 1,
       ten_phim: 'Đất Rừng Phương Nam',
-      suat_chieu: '09:30 - Hôm nay',
-      ngay_chieu: '2026-11-19',
+      suat_chieu: `09:30 - ${SEED_TODAY_STR}`,
+      ngay_chieu: SEED_TODAY_STR,
+      gio_bat_dau: '09:30',
       phong: 'Phòng 01',
       ghe: ['E8', 'B8'],
       combos: ['Combo 1 Bắp + 1 Nước (x1)', 'Combo 2 Bắp + 2 Nước (x1)'],
@@ -234,15 +248,17 @@ const SEED_DATA_V3 = {
       kenh_ban: 'Online',
       email_khach: 'khachhang@tdmu.edu.vn',
       ma_khach: 1,
-      ngay_tao: '2026-11-19 12:00:00',
+      ngay_tao: `${SEED_TODAY_STR} 08:00:00`,
       ma_qr: 'TDMU_341170_E8_B8',
       da_soat: false
     },
     {
       ma_don: 'TDMU-589857',
+      ma_suat: 1,
       ten_phim: 'Đất Rừng Phương Nam',
-      suat_chieu: '09:30 - Hôm nay',
-      ngay_chieu: '2026-11-19',
+      suat_chieu: `09:30 - ${SEED_TODAY_STR}`,
+      ngay_chieu: SEED_TODAY_STR,
+      gio_bat_dau: '09:30',
       phong: 'Phòng 01',
       ghe: ['D3', 'B3'],
       combos: [],
@@ -251,7 +267,7 @@ const SEED_DATA_V3 = {
       kenh_ban: 'Tại quầy',
       email_khach: '',
       ma_khach: null,
-      ngay_tao: '2026-11-19 12:05:00',
+      ngay_tao: `${SEED_TODAY_STR} 08:05:00`,
       ma_qr: 'TDMU_589857_D3_B3',
       da_soat: false
     }
@@ -284,12 +300,12 @@ const SEED_DATA_V3 = {
           const start = toMin(st), end = start + p.thoi_luong;
           if (end > 23 * 60 + 59) break;
           if (mine.some(u => Math.abs(u - start) < 180)) continue;
-          const busy = suats.some(s => s.ma_phong === r.ma_phong && s.ngay_chieu === '2026-11-19' &&
+          const busy = suats.some(s => s.ma_phong === r.ma_phong && s.ngay_chieu === SEED_TOMORROW_STR &&
             start < toMin(s.gio_ket_thuc) && end > toMin(s.gio_bat_dau));
           if (busy) continue;
           suats.push({
             ma_suat: nextId++, ma_phim: p.ma_phim, ten_phim: p.ten_phim,
-            ma_phong: r.ma_phong, ten_phong: r.ten_phong, ngay_chieu: '2026-11-19',
+            ma_phong: r.ma_phong, ten_phong: r.ten_phong, ngay_chieu: SEED_TOMORROW_STR,
             gio_bat_dau: toHHMM(start), gio_ket_thuc: toHHMM(end),
             bang_gia: 'Bảng giá chuẩn 2026', trang_thai: 'SapChieu'
           });
@@ -473,10 +489,30 @@ const DataStore = {
   },
 
   init() {
-    // ---- FORCE RESET KHI NÂNG VERSION ----
-    // Nếu version trong localStorage khác DB_VERSION hiện tại → xóa hết và nạp lại
+    // ---- CẬP NHẬT VERSION ----
     const storedVersion = localStorage.getItem('TDMU_DB_META_version');
-    if (storedVersion !== DB_VERSION) {
+    if (storedVersion === 'TDMU_DB_VERSION_6') {
+      // Nâng cấp nhẹ từ V6 lên V7: cập nhật ngày suất chiếu mẫu sang hôm nay/ngày mai, giữ nguyên dữ liệu người dùng đã tạo
+      try {
+        const suats = JSON.parse(localStorage.getItem('TDMU_DB_suat_chieus') || 'null');
+        if (Array.isArray(suats)) {
+          suats.forEach(s => {
+            if (s.ngay_chieu === '2026-11-19') {
+              s.ngay_chieu = Number(s.ma_suat) === 1 ? SEED_TODAY_STR : SEED_TOMORROW_STR;
+            }
+          });
+          localStorage.setItem('TDMU_DB_suat_chieus', JSON.stringify(suats));
+        }
+        const vouchers = JSON.parse(localStorage.getItem('TDMU_DB_khuyen_mais') || 'null');
+        if (Array.isArray(vouchers)) {
+          vouchers.forEach(v => {
+            if (v.ma_code && v.ma_code.toUpperCase() === 'SVTDMU10') v.vo_han = true;
+          });
+          localStorage.setItem('TDMU_DB_khuyen_mais', JSON.stringify(vouchers));
+        }
+      } catch (e) {}
+      localStorage.setItem('TDMU_DB_META_version', DB_VERSION);
+    } else if (storedVersion !== DB_VERSION) {
       console.log('[DB] Nâng version: ' + storedVersion + ' → ' + DB_VERSION + '. Reset toàn bộ dữ liệu...');
       // Xóa tất cả key liên quan đến TDMU_DB (giữ currentUser để không bị đăng xuất)
       const keysToRemove = [];
@@ -498,6 +534,226 @@ const DataStore = {
 
 // Khởi tạo
 DataStore.init();
+
+// ============================================================
+// QUẢN LÝ GIỮ GHẾ 10 PHÚT (ĐỒNG BỘ QUA LOCALSTORAGE)
+// ============================================================
+const SeatHoldManager = {
+  HOLD_DURATION_MS: 10 * 60 * 1000, // 10 phút
+
+  getTabId() {
+    try {
+      let id = sessionStorage.getItem('TDMU_TAB_ID');
+      if (!id) {
+        id = 'tab_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now();
+        sessionStorage.setItem('TDMU_TAB_ID', id);
+      }
+      return id;
+    } catch (e) {
+      if (!this._fallbackTabId) this._fallbackTabId = 'tab_' + Date.now();
+      return this._fallbackTabId;
+    }
+  },
+
+  getAll() {
+    let raw = null;
+    try {
+      raw = JSON.parse(localStorage.getItem('TDMU_DB_ghe_dang_giu') || '{}');
+    } catch (e) {
+      raw = {};
+    }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+    const now = Date.now();
+    let changed = false;
+
+    Object.keys(raw).forEach(suatId => {
+      const suatHolds = raw[suatId];
+      if (!suatHolds || typeof suatHolds !== 'object') {
+        delete raw[suatId];
+        changed = true;
+        return;
+      }
+      Object.keys(suatHolds).forEach(seatId => {
+        const h = suatHolds[seatId];
+        if (!h || !h.expiresAt || h.expiresAt <= now) {
+          delete suatHolds[seatId];
+          changed = true;
+        }
+      });
+      if (Object.keys(suatHolds).length === 0) {
+        delete raw[suatId];
+        changed = true;
+      }
+    });
+
+    if (changed) {
+      DataStore.set('ghe_dang_giu', raw);
+    }
+    return raw;
+  },
+
+  isMine(hold, context, currentUser) {
+    if (!hold || !hold.expiresAt || hold.expiresAt <= Date.now()) return false;
+    if (hold.context !== context) return false;
+    if (context === 'staff') {
+      return hold.tabId === this.getTabId();
+    }
+    if (hold.userId !== null && hold.userId !== undefined) {
+      return !!(currentUser && Number(currentUser.ma_tk) === Number(hold.userId));
+    }
+    return !currentUser && hold.tabId === this.getTabId();
+  },
+
+  claimGuestHolds(user) {
+    if (!user) return;
+    const map = this.getAll();
+    const tabId = this.getTabId();
+    let changed = false;
+    Object.keys(map).forEach(suatId => {
+      const suatHolds = map[suatId];
+      Object.keys(suatHolds).forEach(seatId => {
+        const h = suatHolds[seatId];
+        if (h && h.context === 'customer' && (h.userId === null || h.userId === undefined) && h.tabId === tabId) {
+          h.userId = user.ma_tk;
+          changed = true;
+        }
+      });
+    });
+    if (changed) DataStore.set('ghe_dang_giu', map);
+  },
+
+  getSeatHold(maSuat, seatId) {
+    const map = this.getAll();
+    return (map[maSuat] && map[maSuat][seatId]) || null;
+  },
+
+  holdSeat(maSuat, seatId, context, currentUser, expiresAtOverride) {
+    const soldMap = DataStore.get('ghe_da_ban') || {};
+    const soldSeats = soldMap[maSuat] || [];
+    if (soldSeats.includes(seatId)) {
+      return { ok: false, reason: 'sold' };
+    }
+
+    const map = this.getAll();
+    if (!map[maSuat]) map[maSuat] = {};
+    const existing = map[maSuat][seatId];
+    if (existing && !this.isMine(existing, context, currentUser)) {
+      return { ok: false, reason: 'held', expiresAt: existing.expiresAt };
+    }
+
+    const expiresAt = expiresAtOverride || (existing && existing.expiresAt) || (Date.now() + this.HOLD_DURATION_MS);
+    map[maSuat][seatId] = {
+      context: context,
+      tabId: this.getTabId(),
+      userId: (context === 'customer' && currentUser) ? currentUser.ma_tk : null,
+      expiresAt: expiresAt
+    };
+    DataStore.set('ghe_dang_giu', map);
+    return { ok: true, expiresAt };
+  },
+
+  releaseSeat(maSuat, seatId, context, currentUser) {
+    const map = this.getAll();
+    if (!map[maSuat] || !map[maSuat][seatId]) return;
+    if (this.isMine(map[maSuat][seatId], context, currentUser)) {
+      delete map[maSuat][seatId];
+      if (Object.keys(map[maSuat]).length === 0) delete map[maSuat];
+      DataStore.set('ghe_dang_giu', map);
+    }
+  },
+
+  releaseSeats(maSuat, seatIds, context, currentUser) {
+    if (!maSuat || !Array.isArray(seatIds) || seatIds.length === 0) return;
+    const map = this.getAll();
+    if (!map[maSuat]) return;
+    let changed = false;
+    seatIds.forEach(seatId => {
+      if (map[maSuat][seatId] && this.isMine(map[maSuat][seatId], context, currentUser)) {
+        delete map[maSuat][seatId];
+        changed = true;
+      }
+    });
+    if (Object.keys(map[maSuat]).length === 0) {
+      delete map[maSuat];
+      changed = true;
+    }
+    if (changed) DataStore.set('ghe_dang_giu', map);
+  },
+
+  getMyHeldSeats(maSuat, context, currentUser) {
+    const map = this.getAll();
+    const suatHolds = map[maSuat] || {};
+    const seats = [];
+    let earliestExpiresAt = null;
+    Object.keys(suatHolds).forEach(seatId => {
+      const h = suatHolds[seatId];
+      if (this.isMine(h, context, currentUser)) {
+        seats.push(seatId);
+        if (!earliestExpiresAt || h.expiresAt < earliestExpiresAt) {
+          earliestExpiresAt = h.expiresAt;
+        }
+      }
+    });
+    return { seats, earliestExpiresAt };
+  },
+
+  formatRemaining(expiresAt) {
+    const diffSec = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+    const m = String(Math.floor(diffSec / 60)).padStart(2, '0');
+    const s = String(diffSec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+};
+
+// ============================================================
+// KIỂM TRA THỜI GIAN SUẤT CHIẾU & RÀNG BUỘC HỦY VÉ (TRƯỚC 5 TIẾNG)
+// ============================================================
+function getOrderShowtimeDate(order) {
+  if (!order) return null;
+  let dateStr = order.ngay_chieu || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const matchDate = String(order.suat_chieu || '').match(/(\d{4}-\d{2}-\d{2})/);
+    if (matchDate) {
+      dateStr = matchDate[1];
+    } else if (order.ngay_tao && /^\d{4}-\d{2}-\d{2}/.test(order.ngay_tao)) {
+      dateStr = order.ngay_tao.substring(0, 10);
+    } else {
+      dateStr = SEED_TODAY_STR;
+    }
+  }
+
+  let timeStr = order.gio_bat_dau || '';
+  if (!/^\d{1,2}:\d{2}$/.test(timeStr)) {
+    const matchTime = String(order.suat_chieu || '').match(/(\d{1,2}:\d{2})/);
+    timeStr = matchTime ? matchTime[1] : '00:00';
+  }
+  const parts = timeStr.split(':');
+  const hh = parts[0].padStart(2, '0');
+  const mm = parts[1].padStart(2, '0');
+  const dt = new Date(`${dateStr}T${hh}:${mm}:00`);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function canCancelOrder(order) {
+  if (!order || order.trang_thai === 'Đã hủy' || order.da_soat) {
+    return { allowed: false, reason: order && order.da_soat ? 'Vé đã được soát vào phòng chiếu' : 'Vé đã bị hủy' };
+  }
+  const showDt = getOrderShowtimeDate(order);
+  if (!showDt) {
+    return { allowed: false, reason: 'Không xác định được thời gian suất chiếu' };
+  }
+  const diffMs = showDt.getTime() - Date.now();
+  const fiveHoursMs = 5 * 60 * 60 * 1000;
+  if (diffMs < fiveHoursMs) {
+    return {
+      allowed: false,
+      reason: diffMs <= 0
+        ? 'Suất chiếu đã bắt đầu hoặc kết thúc'
+        : 'Chỉ được hủy vé trước giờ chiếu ít nhất 5 tiếng'
+    };
+  }
+  return { allowed: true, hoursLeft: (diffMs / (60 * 60 * 1000)).toFixed(1) };
+}
 
 // ============================================================
 // HÀM TIỆN ÍCH DÙNG CHUNG

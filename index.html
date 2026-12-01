@@ -80,6 +80,10 @@
                 <i class="fa-solid fa-user-pen text-blue-400 w-4 text-center"></i>
                 <span>Thông tin cá nhân</span>
               </button>
+              <button onclick="openChangePasswordModal(); closeUserDropdown();" class="w-full text-left px-3 py-2.5 text-xs hover:bg-slate-700/60 rounded-xl text-slate-200 flex items-center gap-2.5 transition font-medium">
+                <i class="fa-solid fa-key text-emerald-400 w-4 text-center"></i>
+                <span>Đổi mật khẩu</span>
+              </button>
               <button onclick="openMyTicketsModal(); closeUserDropdown();" class="w-full text-left px-3 py-2.5 text-xs hover:bg-slate-700/60 rounded-xl text-slate-200 flex items-center gap-2.5 transition font-medium">
                 <i class="fa-solid fa-receipt text-amber-400 w-4 text-center"></i>
                 <span>Vé của tôi</span>
@@ -139,7 +143,7 @@
             <i class="fa-solid fa-graduation-cap"></i>
           </div>
           <div>
-            <p class="font-extrabold text-white">Sinh viên TDMU được giảm 10% mỗi vé</p>
+            <p class="font-extrabold text-white">Sinh viên TDMU được giảm 10% khi nhập mã sau</p>
             <p class="text-sm text-slate-300">Đăng ký tài khoản kèm MSSV, rồi nhập mã khi thanh toán.</p>
           </div>
         </div>
@@ -353,13 +357,25 @@
                 <span class="text-blue-300 font-bold">Đang chọn</span>
               </div>
               <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded bg-violet-500/30 border border-dashed border-violet-400 inline-block"></span>
+                <span class="text-violet-300 font-bold">Đang giữ (10p)</span>
+              </div>
+              <div class="flex items-center gap-2">
                 <span class="w-4 h-4 rounded bg-red-600/80 inline-block"></span>
                 <span class="text-red-400">Đã bán</span>
               </div>
             </div>
           </div>
 
-          <div class="mt-6 p-3 bg-[#172346] rounded-xl text-xs flex justify-between items-center">
+          <div id="custSeatHoldTimerBar" class="hidden mt-4 p-2.5 bg-amber-500/15 border border-amber-500/40 rounded-xl text-xs flex items-center justify-between text-amber-200">
+            <span class="flex items-center gap-2 font-semibold">
+              <i class="fa-solid fa-hourglass-half text-amber-400 animate-pulse"></i>
+              Đang giữ ghế cho bạn (tự động nhả nếu không thanh toán sau):
+            </span>
+            <span id="custSeatHoldCountdown" class="font-mono font-extrabold text-sm text-amber-400 bg-black/30 px-2.5 py-0.5 rounded-lg">10:00</span>
+          </div>
+
+          <div class="mt-4 p-3 bg-[#172346] rounded-xl text-xs flex justify-between items-center">
             <span>Ghế đã chọn: <strong id="customerSelectedSeatsTxt" class="text-amber-400 font-bold">Chưa chọn</strong></span>
             <span id="customerSeatMoneyTxt" class="text-white font-bold text-sm">0 đ</span>
           </div>
@@ -433,6 +449,14 @@
           </button>
           <h3 class="text-sm font-bold text-white uppercase tracking-wider">Thanh Toán Chuyển Khoản VietQR</h3>
           <span class="w-10"></span>
+        </div>
+
+        <div id="paySeatHoldTimerBar" class="hidden p-2.5 bg-amber-500/15 border border-amber-500/40 rounded-xl text-xs flex items-center justify-between text-amber-200">
+          <span class="flex items-center gap-2 font-semibold">
+            <i class="fa-solid fa-hourglass-half text-amber-400 animate-pulse"></i>
+            Thời gian giữ ghế còn lại:
+          </span>
+          <span id="paySeatHoldCountdown" class="font-mono font-extrabold text-sm text-amber-400 bg-black/30 px-2.5 py-0.5 rounded-lg">10:00</span>
         </div>
 
         <div class="p-3 bg-[#172346] rounded-xl text-left text-xs space-y-1.5 text-slate-300">
@@ -590,8 +614,11 @@
           <input type="email" id="loginEmailInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="VD: khachhang@tdmu.edu.vn" />
         </div>
         <div>
-          <label class="block text-slate-300 font-bold mb-1">Mật khẩu:</label>
-          <input type="password" id="loginPasswordInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" value="123456" />
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-slate-300 font-bold">Mật khẩu:</label>
+            <button type="button" onclick="switchToForgotPasswordModal()" class="text-[11px] text-amber-400 hover:underline font-bold">Quên mật khẩu?</button>
+          </div>
+          <input type="password" id="loginPasswordInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="Nhập mật khẩu..." />
         </div>
 
         <p id="loginErrorMsg" class="text-red-400 text-[11px] font-bold"></p>
@@ -687,17 +714,105 @@
         <div>
           <label class="block text-slate-300 font-bold mb-1">Mã số sinh viên (MSSV):</label>
           <input type="text" id="profMssv" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500 font-mono" placeholder="Nhập MSSV TDMU..." />
-        </div>
-        <div>
-          <label class="block text-slate-300 font-bold mb-1">Đổi mật khẩu mới (Bỏ trống nếu không đổi):</label>
-          <input type="password" id="profNewPass" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-blue-500" placeholder="Mật khẩu mới..." />
+          <p class="text-[10px] text-slate-400 mt-0.5">* Mỗi SĐT và mỗi MSSV chỉ liên kết duy nhất với 1 tài khoản.</p>
         </div>
 
-        <div class="flex justify-end gap-2 pt-2 border-t border-slate-700">
-          <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-300 hover:text-white">Đóng</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">Lưu Thay Đổi</button>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700">
+          <button type="button" onclick="closeProfileModal(); openChangePasswordModal();" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-key"></i> Đổi mật khẩu
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-300 hover:text-white">Đóng</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold">Lưu Thay Đổi</button>
+          </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ĐỔI MẬT KHẨU (FORM RIÊNG - YÊU CẦU MẬT KHẨU CŨ) ================= -->
+  <div id="changePasswordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-sm w-full bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl relative space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-key text-emerald-400"></i> Đổi Mật Khẩu
+        </h3>
+        <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleChangePasswordSubmit(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Mật khẩu cũ:</label>
+          <input type="password" id="cpOldPass" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" placeholder="Nhập mật khẩu hiện tại..." />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Mật khẩu mới:</label>
+          <input type="password" id="cpNewPass" required minlength="6" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" placeholder="Tối thiểu 6 ký tự..." />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Nhập lại mật khẩu mới:</label>
+          <input type="password" id="cpConfirmPass" required minlength="6" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" placeholder="Nhập lại mật khẩu mới..." />
+        </div>
+        <p id="cpErrorMsg" class="text-red-400 text-[11px] font-bold"></p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-700">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-300 hover:text-white">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Xác Nhận Đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: QUÊN MẬT KHẨU ================= -->
+  <div id="forgotPasswordModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-sm w-full bg-[#121c3b] border border-slate-700 rounded-3xl p-6 shadow-2xl relative space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-unlock-keyhole text-amber-400"></i> Khôi Phục Mật Khẩu
+        </h3>
+        <button onclick="closeForgotPasswordModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <!-- Bước 1: Xác minh Email + SĐT -->
+      <form id="fpStep1Form" onsubmit="handleVerifyForgotAccount(event)" class="space-y-3 text-xs">
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Nhập <strong>Email</strong> và <strong>Số điện thoại</strong> đã đăng ký để xác minh tài khoản của bạn.
+        </p>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Email đã đăng ký:</label>
+          <input type="email" id="fpEmailInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" placeholder="VD: khachhang@tdmu.edu.vn" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Số điện thoại đã đăng ký:</label>
+          <input type="tel" id="fpPhoneInput" required class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500" placeholder="VD: 0912345678" />
+        </div>
+        <p id="fpStep1Error" class="text-red-400 text-[11px] font-bold"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs transition shadow-lg">
+          XÁC MINH TÀI KHOẢN
+        </button>
+      </form>
+
+      <!-- Bước 2: Đặt lại mật khẩu mới -->
+      <form id="fpStep2Form" onsubmit="handleResetForgotPassword(event)" class="hidden space-y-3 text-xs">
+        <div class="p-2.5 bg-emerald-500/15 border border-emerald-500/40 rounded-xl text-[11px] text-emerald-300">
+          ✓ Đã xác minh tài khoản: <strong id="fpVerifiedUserTxt" class="text-white"></strong>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Mật khẩu mới:</label>
+          <input type="password" id="fpNewPassInput" required minlength="6" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" placeholder="Tối thiểu 6 ký tự..." />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-bold mb-1">Nhập lại mật khẩu mới:</label>
+          <input type="password" id="fpConfirmPassInput" required minlength="6" class="w-full bg-[#172346] border border-slate-600 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500" placeholder="Nhập lại mật khẩu mới..." />
+        </div>
+        <p id="fpStep2Error" class="text-red-400 text-[11px] font-bold"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shadow-lg">
+          ĐẶT LẠI MẬT KHẨU
+        </button>
+      </form>
+
+      <div class="text-center pt-2 border-t border-slate-700">
+        <button type="button" onclick="closeForgotPasswordModal(); openLoginModal();" class="text-blue-400 hover:underline font-bold text-[11px]">← Quay lại đăng nhập</button>
+      </div>
     </div>
   </div>
 
@@ -1192,12 +1307,91 @@
         container.innerHTML = movieSuats.map(s => `
           <button type="button" onclick="selectShowtimeToBook(${s.ma_suat})" class="showtime-btn group">
             <p class="text-lg font-extrabold text-white font-mono">${s.gio_bat_dau}</p>
-            <p class="text-xs text-slate-400 group-hover:text-blue-100">${escHtml(s.ten_phong)}, ${fmtDate(s.ngay_chieu || '2026-11-19')}</p>
+            <p class="text-xs text-slate-400 group-hover:text-blue-100">${escHtml(s.ten_phong)}, ${fmtDate(s.ngay_chieu || getLocalDateStr(1))}</p>
           </button>`).join('');
       }
 
       showView('viewShowtimes');
     }
+
+    let custHoldExpiresAt = null;
+    let custHoldTicker = null;
+    let custLastHoldSnapshot = '';
+
+    function startCustHoldTicker() {
+      if (custHoldTicker) clearInterval(custHoldTicker);
+      custHoldTicker = setInterval(() => {
+        if (!currentSuat) return;
+        const user = DataStore.getCurrentUser();
+        const allHolds = SeatHoldManager.getAll();
+        const suatHolds = allHolds[currentSuat.ma_suat] || {};
+        const snap = JSON.stringify(suatHolds);
+
+        // Kiểm tra nếu ghế mình đang chọn đã hết hạn 10 phút
+        if (selectedSeats.length > 0) {
+          const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'customer', user);
+          if (myHolds.seats.length === 0 || !custHoldExpiresAt || custHoldExpiresAt <= Date.now()) {
+            selectedSeats = [];
+            custHoldExpiresAt = null;
+            updateCustHoldTimerUI();
+            renderCustomerSeatMatrix();
+            updateCustomerBill();
+            const isSeatOrPayView = !document.getElementById('viewSeatBooking').classList.contains('hidden') ||
+                                    !document.getElementById('viewPaymentOnline').classList.contains('hidden');
+            if (isSeatOrPayView) {
+              alert('Hết thời gian giữ ghế 10 phút! Các ghế bạn chọn đã được tự động nhả ra.');
+              if (!document.getElementById('viewPaymentOnline').classList.contains('hidden')) {
+                showView('viewSeatBooking');
+              }
+            }
+            custLastHoldSnapshot = JSON.stringify(SeatHoldManager.getAll()[currentSuat.ma_suat] || {});
+            return;
+          }
+          // Đồng bộ lại những ghế còn giữ
+          selectedSeats = selectedSeats.filter(s => myHolds.seats.includes(s));
+        }
+
+        if (snap !== custLastHoldSnapshot) {
+          custLastHoldSnapshot = snap;
+          renderCustomerSeatMatrix();
+        }
+        updateCustHoldTimerUI();
+      }, 1000);
+    }
+
+    function updateCustHoldTimerUI() {
+      const seatBar = document.getElementById('custSeatHoldTimerBar');
+      const seatClock = document.getElementById('custSeatHoldCountdown');
+      const payBar = document.getElementById('paySeatHoldTimerBar');
+      const payClock = document.getElementById('paySeatHoldCountdown');
+
+      if (selectedSeats.length > 0 && custHoldExpiresAt && custHoldExpiresAt > Date.now()) {
+        const txt = SeatHoldManager.formatRemaining(custHoldExpiresAt);
+        if (seatBar) seatBar.classList.remove('hidden');
+        if (seatClock) seatClock.innerText = txt;
+        if (payBar) payBar.classList.remove('hidden');
+        if (payClock) payClock.innerText = txt;
+      } else {
+        if (seatBar) seatBar.classList.add('hidden');
+        if (payBar) payBar.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key && (e.key.includes('ghe_dang_giu') || e.key.includes('ghe_da_ban'))) {
+        if (currentSuat) {
+          const user = DataStore.getCurrentUser();
+          const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'customer', user);
+          const soldMap = DataStore.get('ghe_da_ban') || {};
+          const soldSeats = soldMap[currentSuat.ma_suat] || [];
+          selectedSeats = selectedSeats.filter(s => !soldSeats.includes(s) && myHolds.seats.includes(s));
+          custHoldExpiresAt = myHolds.earliestExpiresAt;
+          renderCustomerSeatMatrix();
+          updateCustomerBill();
+          updateCustHoldTimerUI();
+        }
+      }
+    });
 
     function selectShowtimeToBook(maSuat) {
       const allSuats = DataStore.get('suat_chieus') || [];
@@ -1205,9 +1399,13 @@
       if (!currentSuat) return;
 
       document.getElementById('seatScreenMovieTitle').innerText = currentSuat.ten_phim;
-      document.getElementById('seatScreenRoomTitle').innerText = `${currentSuat.ten_phong} | Ngày: ${currentSuat.ngay_chieu || '2026-11-19'} | Giờ: ${currentSuat.gio_bat_dau}`;
+      document.getElementById('seatScreenRoomTitle').innerText = `${currentSuat.ten_phong} | Ngày: ${currentSuat.ngay_chieu || getLocalDateStr(1)} | Giờ: ${currentSuat.gio_bat_dau}`;
 
-      selectedSeats = [];
+      const user = DataStore.getCurrentUser();
+      const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'customer', user);
+      selectedSeats = [...myHolds.seats];
+      custHoldExpiresAt = myHolds.earliestExpiresAt;
+
       appliedVoucher = null;
       const voucherInp = document.getElementById('custVoucherInput');
       if (voucherInp) voucherInp.value = '';
@@ -1215,6 +1413,8 @@
       if (voucherMsg) voucherMsg.innerText = '';
       renderCustomerSeatMatrix();
       updateCustomerBill();
+      updateCustHoldTimerUI();
+      startCustHoldTicker();
       showView('viewSeatBooking');
     }
 
@@ -1232,6 +1432,12 @@
       const baoTriMap = DataStore.get('ghe_bao_tri') || {};
       const baoTriSeats = (currentSuat && baoTriMap[currentSuat.ma_phong]) || [];
 
+      // Kiểm tra ghế đang được giữ 10 phút
+      const user = DataStore.getCurrentUser();
+      const allHolds = SeatHoldManager.getAll();
+      const suatHolds = (currentSuat && allHolds[currentSuat.ma_suat]) || {};
+      custLastHoldSnapshot = JSON.stringify(suatHolds);
+
       const rows = ['A', 'B', 'C', 'D', 'E'];
       for (let r = 0; r < rows.length; r++) {
         const rowChar = rows[r];
@@ -1241,6 +1447,8 @@
           const seatId = `${rowChar}${col}`;
           const isSold = soldSeats.includes(seatId);
           const isBaoTri = baoTriSeats.includes(seatId);
+          const holdInfo = suatHolds[seatId];
+          const isHeldByOther = holdInfo && !SeatHoldManager.isMine(holdInfo, 'customer', user);
           const isSelected = selectedSeats.includes(seatId);
 
           const btn = document.createElement('button');
@@ -1256,8 +1464,13 @@
             btn.classList.add('opacity-30', 'cursor-not-allowed', 'bg-slate-800');
             btn.disabled = true;
             btn.title = `Ghế ${seatId} đang bảo trì`;
+          } else if (isHeldByOther) {
+            btn.classList.add('seat-held');
+            btn.disabled = true;
+            btn.title = `Ghế ${seatId} đang được người khác giữ (còn ${SeatHoldManager.formatRemaining(holdInfo.expiresAt)})`;
           } else if (isSelected) {
             btn.classList.add('seat-selected');
+            btn.title = `Ghế ${seatId} đang được giữ cho bạn`;
           }
 
           btn.onclick = () => toggleCustomerSeat(seatId);
@@ -1267,18 +1480,40 @@
     }
 
     function toggleCustomerSeat(seatId) {
+      if (!currentSuat) return;
+      const user = DataStore.getCurrentUser();
       const idx = selectedSeats.indexOf(seatId);
       if (idx > -1) {
         selectedSeats.splice(idx, 1);
+        SeatHoldManager.releaseSeat(currentSuat.ma_suat, seatId, 'customer', user);
+        if (selectedSeats.length === 0) {
+          custHoldExpiresAt = null;
+        }
       } else {
         if (selectedSeats.length >= 8) {
           alert('Tối đa mỗi lượt đặt vé là 8 ghế!');
           return;
         }
+        const targetExpire = (selectedSeats.length > 0 && custHoldExpiresAt && custHoldExpiresAt > Date.now())
+          ? custHoldExpiresAt
+          : (Date.now() + SeatHoldManager.HOLD_DURATION_MS);
+
+        const res = SeatHoldManager.holdSeat(currentSuat.ma_suat, seatId, 'customer', user, targetExpire);
+        if (!res.ok) {
+          if (res.reason === 'sold') {
+            alert(`Ghế ${seatId} đã được bán! Vui lòng chọn ghế khác.`);
+          } else {
+            alert(`Ghế ${seatId} đang được người khác giữ (còn ${SeatHoldManager.formatRemaining(res.expiresAt)})! Vui lòng chọn ghế khác.`);
+          }
+          renderCustomerSeatMatrix();
+          return;
+        }
+        custHoldExpiresAt = res.expiresAt;
         selectedSeats.push(seatId);
       }
       renderCustomerSeatMatrix();
       updateCustomerBill();
+      updateCustHoldTimerUI();
     }
 
     // ==========================================================
@@ -1348,27 +1583,30 @@
         return;
       }
 
-      // Kiểm tra quy tắc: Mỗi tài khoản chỉ được dùng mỗi mã khuyến mãi 1 lần
-      const orders = DataStore.get('don_dat_ves') || [];
-      const usedVouchers = DataStore.get('da_dung_khuyen_mai') || [];
-      const hasUsedInOrders = orders.some(o => 
-        ((o.ma_khach && Number(o.ma_khach) === Number(user.ma_tk)) || 
-         (o.email_khach && user.email && o.email_khach.trim().toLowerCase() === user.email.trim().toLowerCase())) &&
-        o.ma_km && o.ma_km.trim().toUpperCase() === code &&
-        o.trang_thai !== 'Đã hủy'
-      );
-      const hasUsedInList = usedVouchers.some(u =>
-        ((u.ma_tk && Number(u.ma_tk) === Number(user.ma_tk)) ||
-         (u.email && user.email && u.email.trim().toLowerCase() === user.email.trim().toLowerCase())) &&
-        u.ma_code && u.ma_code.trim().toUpperCase() === code
-      );
+      // Kiểm tra quy tắc: SVTDMU10 dùng vô hạn cho tài khoản sinh viên; các mã khác mỗi tài khoản chỉ dùng 1 lần
+      const isUnlimitedVoucher = v.vo_han === true || v.ma_code.trim().toUpperCase() === 'SVTDMU10';
+      if (!isUnlimitedVoucher) {
+        const orders = DataStore.get('don_dat_ves') || [];
+        const usedVouchers = DataStore.get('da_dung_khuyen_mai') || [];
+        const hasUsedInOrders = orders.some(o => 
+          ((o.ma_khach && Number(o.ma_khach) === Number(user.ma_tk)) || 
+           (o.email_khach && user.email && o.email_khach.trim().toLowerCase() === user.email.trim().toLowerCase())) &&
+          o.ma_km && o.ma_km.trim().toUpperCase() === code &&
+          o.trang_thai !== 'Đã hủy'
+        );
+        const hasUsedInList = usedVouchers.some(u =>
+          ((u.ma_tk && Number(u.ma_tk) === Number(user.ma_tk)) ||
+           (u.email && user.email && u.email.trim().toLowerCase() === user.email.trim().toLowerCase())) &&
+          u.ma_code && u.ma_code.trim().toUpperCase() === code
+        );
 
-      if (hasUsedInOrders || hasUsedInList) {
-        appliedVoucher = null;
-        msgEl.className = 'text-[11px] mt-1 text-red-400 font-bold';
-        msgEl.innerText = `✗ Tài khoản của bạn đã sử dụng mã "${v.ma_code}" rồi! Mỗi tài khoản chỉ được dùng 1 lần.`;
-        updateCustomerBill();
-        return;
+        if (hasUsedInOrders || hasUsedInList) {
+          appliedVoucher = null;
+          msgEl.className = 'text-[11px] mt-1 text-red-400 font-bold';
+          msgEl.innerText = `✗ Tài khoản của bạn đã sử dụng mã "${v.ma_code}" rồi! Mỗi tài khoản chỉ được dùng 1 lần.`;
+          updateCustomerBill();
+          return;
+        }
       }
 
       if (v.chi_sv && (!user || !user.ma_so_sv_cb)) {
@@ -1444,6 +1682,18 @@
         return;
       }
 
+      // Kiểm tra giữ ghế 10 phút còn hiệu lực
+      const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'customer', user);
+      if (myHolds.seats.length === 0 || !custHoldExpiresAt || custHoldExpiresAt <= Date.now()) {
+        selectedSeats = [];
+        custHoldExpiresAt = null;
+        updateCustHoldTimerUI();
+        renderCustomerSeatMatrix();
+        updateCustomerBill();
+        alert('Thời gian giữ ghế 10 phút đã hết! Vui lòng chọn lại ghế.');
+        return;
+      }
+
       const { finalTotal } = getCustomerTotals();
 
       document.getElementById('payPhimTitle').innerText = currentSuat.ten_phim;
@@ -1456,11 +1706,34 @@
       const qrUrl = getVietQRUrl(finalTotal > 0 ? finalTotal : 10000, memo);
       document.getElementById('onlineVietQRImg').src = qrUrl;
 
+      updateCustHoldTimerUI();
       showView('viewPaymentOnline');
     }
 
     // XÁC NHẬN THANH TOÁN THÀNH CÔNG -> SINH VÉ CÓ MÃ QR
     function custConfirmPayment() {
+      const user = DataStore.getCurrentUser();
+      if (!currentSuat || selectedSeats.length === 0) {
+        alert('Chưa có ghế nào được chọn!');
+        showView('viewSeatBooking');
+        return;
+      }
+
+      // Kiểm tra giữ ghế và ghế đã bán ngay trước khi xuất vé
+      const myHolds = SeatHoldManager.getMyHeldSeats(currentSuat.ma_suat, 'customer', user);
+      const soldMapCheck = DataStore.get('ghe_da_ban') || {};
+      const soldCheck = soldMapCheck[currentSuat.ma_suat] || [];
+      if (!custHoldExpiresAt || custHoldExpiresAt <= Date.now() || selectedSeats.some(s => soldCheck.includes(s) || !myHolds.seats.includes(s))) {
+        selectedSeats = [];
+        custHoldExpiresAt = null;
+        updateCustHoldTimerUI();
+        renderCustomerSeatMatrix();
+        updateCustomerBill();
+        alert('Hết thời gian giữ ghế 10 phút hoặc ghế đã bị người khác đặt! Vui lòng chọn lại ghế.');
+        showView('viewSeatBooking');
+        return;
+      }
+
       const { seatTotal, comboTotal, discount, finalTotal } = getCustomerTotals();
       const randomCode = Math.floor(100000 + Math.random() * 900000);
       const maDon = `TDMU-${randomCode}`;
@@ -1474,14 +1747,15 @@
         if (qty > 0) chosenCombos.push(`${c.ten_combo || c.ten} (x${qty})`);
       });
 
-      const user = DataStore.getCurrentUser();
-      const showDate = currentSuat.ngay_chieu || '2026-11-19';
+      const showDate = currentSuat.ngay_chieu || getLocalDateStr(1);
 
       const newOrder = {
         ma_don: maDon,
+        ma_suat: currentSuat.ma_suat,
         ten_phim: currentSuat.ten_phim,
         suat_chieu: `${currentSuat.gio_bat_dau} - ${showDate}`,
         ngay_chieu: showDate,
+        gio_bat_dau: currentSuat.gio_bat_dau,
         phong: currentSuat.ten_phong,
         ghe: [...selectedSeats],
         combos: chosenCombos,
@@ -1499,8 +1773,8 @@
         da_soat: false
       };
 
-      // Ghi nhận mã khuyến mãi đã sử dụng bởi tài khoản này
-      if (appliedVoucher && user) {
+      // Ghi nhận mã khuyến mãi đã sử dụng (trừ mã SVTDMU10 dùng vô hạn)
+      if (appliedVoucher && user && appliedVoucher.code.trim().toUpperCase() !== 'SVTDMU10') {
         const usedList = DataStore.get('da_dung_khuyen_mai') || [];
         usedList.push({
           ma_tk: user.ma_tk,
@@ -1517,10 +1791,11 @@
       orders.unshift(newOrder);
       DataStore.set('don_dat_ves', orders);
 
-      // Lưu ghế đã bán
+      // Lưu ghế đã bán & giải phóng giữ ghế 10 phút
       const soldMap = DataStore.get('ghe_da_ban') || {};
       soldMap[currentSuat.ma_suat] = (soldMap[currentSuat.ma_suat] || []).concat(selectedSeats);
       DataStore.set('ghe_da_ban', soldMap);
+      SeatHoldManager.releaseSeats(currentSuat.ma_suat, selectedSeats, 'customer', user);
 
       // Cập nhật màn hình thành công
       document.getElementById('succTicketCode').innerText = maDon;
@@ -1537,7 +1812,9 @@
 
       // Reset
       selectedSeats = [];
+      custHoldExpiresAt = null;
       appliedVoucher = null;
+      updateCustHoldTimerUI();
       const voucherInp = document.getElementById('custVoucherInput');
       if (voucherInp) voucherInp.value = '';
       const voucherMsg = document.getElementById('custVoucherMsg');
@@ -1594,32 +1871,126 @@
         return;
       }
 
-      container.innerHTML = userOrders.map(o => `
-        <div class="bg-[#172346] border border-slate-700/80 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 hover:border-slate-600 transition">
+      container.innerHTML = userOrders.map(o => {
+        const isCancelled = o.trang_thai === 'Đã hủy';
+        const cancelInfo = canCancelOrder(o);
+        let statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">● Đã thanh toán</span>';
+        if (isCancelled) {
+          statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400">✕ Đã hủy</span>';
+        } else if (o.da_soat) {
+          statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-400">✓ Đã soát vé</span>';
+        }
+
+        let cancelBtnHtml = '';
+        if (!isCancelled && !o.da_soat) {
+          if (cancelInfo.allowed) {
+            cancelBtnHtml = `
+              <button onclick="cancelTicketByCustomer('${o.ma_don}')" class="px-3 py-2 rounded-xl bg-red-600/20 hover:bg-red-600 border border-red-500/40 text-red-300 hover:text-white font-bold text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-ban"></i> Hủy vé
+              </button>`;
+          } else {
+            cancelBtnHtml = `
+              <button type="button" disabled title="${escHtml(cancelInfo.reason)}" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-500 font-bold text-[11px] cursor-not-allowed flex items-center gap-1">
+                <i class="fa-solid fa-clock"></i> Không thể hủy (&lt;5h)
+              </button>`;
+          }
+        }
+
+        return `
+        <div class="bg-[#172346] border ${isCancelled ? 'border-red-900/50 opacity-75' : 'border-slate-700/80'} rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 hover:border-slate-600 transition">
           <div class="space-y-1">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="font-mono font-bold text-amber-400 text-xs">${o.ma_don}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded ${o.da_soat ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'}">
-                ${o.da_soat ? '✓ Đã soát vé' : '● Đã thanh toán'}
-              </span>
+              ${statusBadge}
               <span class="text-[10px] text-slate-400 font-mono">${o.ngay_tao ? o.ngay_tao.substring(0, 10) : ''}</span>
             </div>
             <h4 class="text-sm font-bold text-white">${o.ten_phim}</h4>
             <p class="text-xs text-slate-300"><i class="fa-solid fa-door-open text-blue-400"></i> ${o.phong} | <i class="fa-regular fa-clock text-blue-400"></i> ${o.suat_chieu}</p>
             <p class="text-xs text-amber-300 font-bold"><i class="fa-solid fa-couch text-amber-400"></i> Ghế: ${o.ghe ? o.ghe.join(', ') : ''}</p>
             ${o.combos && o.combos.length > 0 ? `<p class="text-[11px] text-slate-400"><i class="fa-solid fa-bowl-food text-amber-500"></i> ${o.combos.join(', ')}</p>` : ''}
+            ${!isCancelled && !o.da_soat && !cancelInfo.allowed ? `<p class="text-[10px] text-amber-400/90"><i class="fa-solid fa-circle-info mr-1"></i>${escHtml(cancelInfo.reason)}</p>` : ''}
           </div>
           <div class="text-right flex flex-col items-end gap-2 w-full md:w-auto border-t md:border-t-0 pt-2 md:pt-0 border-slate-700">
-            <span class="text-sm font-extrabold text-emerald-400">${formatMoney(o.tong_tien)}</span>
-            <div class="flex items-center gap-2">
-              <img src="${getQRCodeUrl(o.ma_qr || o.ma_don, 80)}" alt="QR" class="w-14 h-14 bg-white p-1 rounded-lg border border-slate-600 cursor-pointer shadow-sm" onclick="showTicketDetail('${o.ma_don}')" title="Bấm xem phóng to mã QR" />
+            <span class="text-sm font-extrabold ${isCancelled ? 'text-slate-400 line-through' : 'text-emerald-400'}">${formatMoney(o.tong_tien)}</span>
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+              ${!isCancelled ? `<img src="${getQRCodeUrl(o.ma_qr || o.ma_don, 80)}" alt="QR" class="w-14 h-14 bg-white p-1 rounded-lg border border-slate-600 cursor-pointer shadow-sm" onclick="showTicketDetail('${o.ma_don}')" title="Bấm xem phóng to mã QR" />` : ''}
+              ${cancelBtnHtml}
               <button onclick="showTicketDetail('${o.ma_don}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-lg shadow-blue-600/30">
                 <i class="fa-solid fa-eye"></i> Xem chi tiết
               </button>
             </div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+    }
+
+    function cancelTicketByCustomer(maDon) {
+      const user = DataStore.getCurrentUser();
+      if (!user) {
+        alert('Vui lòng đăng nhập để thực hiện thao tác này!');
+        return;
+      }
+
+      const orders = DataStore.get('don_dat_ves') || [];
+      const order = orders.find(o => o.ma_don === maDon);
+      if (!order) return;
+
+      const isOwner = (order.email_khach && user.email && order.email_khach.trim().toLowerCase() === user.email.trim().toLowerCase()) ||
+                      (order.ma_khach && user.ma_tk && Number(order.ma_khach) === Number(user.ma_tk));
+      if (!isOwner) {
+        alert('Bạn không có quyền hủy vé này!');
+        return;
+      }
+
+      const check = canCancelOrder(order);
+      if (!check.allowed) {
+        alert(`Không thể hủy vé! ${check.reason}.`);
+        return;
+      }
+
+      if (!confirm(`Bạn có chắc chắn muốn hủy vé ${maDon} (${order.ten_phim})?\nCác ghế ${order.ghe ? order.ghe.join(', ') : ''} sẽ được nhả lại ngay lập tức.`)) {
+        return;
+      }
+
+      order.trang_thai = 'Đã hủy';
+      order.thoi_gian_huy = new Date().toISOString().replace('T', ' ').substring(0, 19);
+      DataStore.set('don_dat_ves', orders);
+
+      // Nhả lại ghế đã bán trong ghe_da_ban
+      if (order.ghe && order.ghe.length > 0) {
+        let suatId = order.ma_suat;
+        if (!suatId) {
+          const suats = DataStore.get('suat_chieus') || [];
+          const matchTime = String(order.suat_chieu || '').match(/(\d{1,2}:\d{2})/);
+          const hhmm = order.gio_bat_dau || (matchTime ? matchTime[1] : '');
+          const foundSuat = suats.find(s =>
+            s.ten_phim === order.ten_phim &&
+            s.ten_phong === order.phong &&
+            (!hhmm || s.gio_bat_dau === hhmm) &&
+            (!order.ngay_chieu || s.ngay_chieu === order.ngay_chieu)
+          );
+          if (foundSuat) suatId = foundSuat.ma_suat;
+        }
+        if (suatId) {
+          const soldMap = DataStore.get('ghe_da_ban') || {};
+          if (Array.isArray(soldMap[suatId])) {
+            soldMap[suatId] = soldMap[suatId].filter(g => !order.ghe.includes(g));
+            DataStore.set('ghe_da_ban', soldMap);
+          }
+        }
+      }
+
+      // Hoàn lại lượt dùng mã khuyến mãi nếu đơn dùng mã 1 lần
+      let usedVouchers = DataStore.get('da_dung_khuyen_mai') || [];
+      const nextUsed = usedVouchers.filter(u => u.ma_don !== maDon);
+      if (nextUsed.length !== usedVouchers.length) {
+        DataStore.set('da_dung_khuyen_mai', nextUsed);
+      }
+
+      renderMyTickets();
+      if (currentSuat) renderCustomerSeatMatrix();
+      alert(`Đã hủy vé ${maDon} thành công và nhả lại ghế!`);
     }
 
     // ==========================================================
@@ -1632,11 +2003,6 @@
 
     function closeLoginModal() {
       document.getElementById('loginModal').classList.add('hidden');
-    }
-
-    function quickFillLogin(email) {
-      document.getElementById('loginEmailInput').value = email;
-      document.getElementById('loginPasswordInput').value = '123456';
     }
 
     function handleLoginSubmit(e) {
@@ -1653,6 +2019,7 @@
       }
 
       DataStore.setCurrentUser(user);
+      SeatHoldManager.claimGuestHolds(user);
       closeLoginModal();
 
       // Phân quyền chuyển hướng
@@ -1662,6 +2029,7 @@
         window.location.href = 'quanly.html';
       } else {
         updateAuthUI();
+        if (currentSuat) renderCustomerSeatMatrix();
         alert(`Chào mừng bạn, ${user.ho_ten || user.email}!`);
       }
     }
@@ -1671,7 +2039,92 @@
     }
 
     // ==========================================================
-    // ĐĂNG KÝ TÀI KHOẢN MỚI
+    // QUÊN MẬT KHẨU
+    // ==========================================================
+    let verifiedForgotUserId = null;
+
+    function openForgotPasswordModal() {
+      verifiedForgotUserId = null;
+      document.getElementById('fpEmailInput').value = '';
+      document.getElementById('fpPhoneInput').value = '';
+      document.getElementById('fpNewPassInput').value = '';
+      document.getElementById('fpConfirmPassInput').value = '';
+      document.getElementById('fpStep1Error').innerText = '';
+      document.getElementById('fpStep2Error').innerText = '';
+      document.getElementById('fpStep1Form').classList.remove('hidden');
+      document.getElementById('fpStep2Form').classList.add('hidden');
+      document.getElementById('forgotPasswordModal').classList.remove('hidden');
+    }
+
+    function closeForgotPasswordModal() {
+      document.getElementById('forgotPasswordModal').classList.add('hidden');
+      verifiedForgotUserId = null;
+    }
+
+    function switchToForgotPasswordModal() {
+      closeLoginModal();
+      openForgotPasswordModal();
+    }
+
+    function handleVerifyForgotAccount(e) {
+      e.preventDefault();
+      const email = document.getElementById('fpEmailInput').value.trim().toLowerCase();
+      const phone = document.getElementById('fpPhoneInput').value.replace(/\s+/g, '');
+      const errEl = document.getElementById('fpStep1Error');
+
+      const accounts = DataStore.get('tai_khoans') || [];
+      const acc = accounts.find(a =>
+        a.email && a.email.trim().toLowerCase() === email &&
+        (a.sdt || '').replace(/\s+/g, '') === phone
+      );
+
+      if (!acc) {
+        errEl.innerText = 'Không tìm thấy tài khoản khớp với Email và Số điện thoại này!';
+        return;
+      }
+
+      errEl.innerText = '';
+      verifiedForgotUserId = acc.ma_tk;
+      document.getElementById('fpVerifiedUserTxt').innerText = `${acc.ho_ten || acc.email} (${acc.email})`;
+      document.getElementById('fpStep1Form').classList.add('hidden');
+      document.getElementById('fpStep2Form').classList.remove('hidden');
+    }
+
+    function handleResetForgotPassword(e) {
+      e.preventDefault();
+      const newPass = document.getElementById('fpNewPassInput').value;
+      const confirmPass = document.getElementById('fpConfirmPassInput').value;
+      const errEl = document.getElementById('fpStep2Error');
+
+      if (newPass.length < 6) {
+        errEl.innerText = 'Mật khẩu mới phải có ít nhất 6 ký tự!';
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errEl.innerText = 'Mật khẩu mới nhập lại không khớp!';
+        return;
+      }
+
+      const accounts = DataStore.get('tai_khoans') || [];
+      const acc = accounts.find(a => a.ma_tk === verifiedForgotUserId);
+      if (!acc) {
+        errEl.innerText = 'Phiên xác minh không hợp lệ, vui lòng thử lại!';
+        return;
+      }
+
+      acc.mat_khau = newPass;
+      DataStore.set('tai_khoans', accounts);
+
+      const savedEmail = acc.email;
+      closeForgotPasswordModal();
+      openLoginModal();
+      document.getElementById('loginEmailInput').value = savedEmail;
+      document.getElementById('loginPasswordInput').value = '';
+      alert('Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.');
+    }
+
+    // ==========================================================
+    // ĐĂNG KÝ TÀI KHOẢN MỚI (SĐT DUY NHẤT, MSSV DUY NHẤT)
     // ==========================================================
     function openRegisterModal() {
       closeLoginModal();
@@ -1696,19 +2149,31 @@
       e.preventDefault();
       const name = document.getElementById('regNameInput').value.trim();
       const email = document.getElementById('regEmailInput').value.trim();
-      const phone = document.getElementById('regPhoneInput').value.trim();
-      const mssv = document.getElementById('regMssvInput').value.trim();
+      const phone = document.getElementById('regPhoneInput').value.replace(/\s+/g, '');
+      const mssv = document.getElementById('regMssvInput').value.trim().toUpperCase();
       const pass = document.getElementById('regPasswordInput').value;
       const passConf = document.getElementById('regPasswordConfirmInput').value;
 
+      if (pass.length < 6) {
+        alert('Mật khẩu phải có ít nhất 6 ký tự!');
+        return;
+      }
       if (pass !== passConf) {
         alert('Mật khẩu nhập lại không khớp!');
         return;
       }
 
       const accounts = DataStore.get('tai_khoans') || [];
-      if (accounts.some(a => a.email.toLowerCase() === email.toLowerCase())) {
+      if (accounts.some(a => a.email && a.email.trim().toLowerCase() === email.toLowerCase())) {
         alert('Email này đã tồn tại trong hệ thống!');
+        return;
+      }
+      if (accounts.some(a => (a.sdt || '').replace(/\s+/g, '') === phone)) {
+        alert('Số điện thoại này đã được đăng ký cho tài khoản khác! Mỗi SĐT chỉ được đăng ký 1 tài khoản duy nhất.');
+        return;
+      }
+      if (mssv && accounts.some(a => a.ma_so_sv_cb && a.ma_so_sv_cb.trim().toUpperCase() === mssv)) {
+        alert('Mã số sinh viên (MSSV) này đã được dùng cho tài khoản khác! Mỗi MSSV chỉ dùng duy nhất cho 1 tài khoản sinh viên.');
         return;
       }
 
@@ -1727,14 +2192,16 @@
       accounts.push(newAcc);
       DataStore.set('tai_khoans', accounts);
       DataStore.setCurrentUser(newAcc);
+      SeatHoldManager.claimGuestHolds(newAcc);
 
       closeRegisterModal();
       updateAuthUI();
+      if (currentSuat) renderCustomerSeatMatrix();
       alert(`Đăng ký tài khoản thành công! Xin chào ${name}.`);
     }
 
     // ==========================================================
-    // THÔNG TIN CÁ NHÂN & SỬA THÔNG TIN
+    // THÔNG TIN CÁ NHÂN & ĐỔI MẬT KHẨU (FORM RIÊNG)
     // ==========================================================
     function openProfileModal() {
       const user = DataStore.getCurrentUser();
@@ -1744,7 +2211,6 @@
       document.getElementById('profName').value = user.ho_ten || '';
       document.getElementById('profPhone').value = user.sdt || '';
       document.getElementById('profMssv').value = user.ma_so_sv_cb || '';
-      document.getElementById('profNewPass').value = '';
 
       document.getElementById('profileModal').classList.remove('hidden');
     }
@@ -1759,17 +2225,24 @@
       if (!user) return;
 
       const name = document.getElementById('profName').value.trim();
-      const phone = document.getElementById('profPhone').value.trim();
-      const mssv = document.getElementById('profMssv').value.trim();
-      const newPass = document.getElementById('profNewPass').value.trim();
+      const phone = document.getElementById('profPhone').value.replace(/\s+/g, '');
+      const mssv = document.getElementById('profMssv').value.trim().toUpperCase();
 
       const accounts = DataStore.get('tai_khoans') || [];
+      if (accounts.some(a => a.ma_tk !== user.ma_tk && (a.sdt || '').replace(/\s+/g, '') === phone)) {
+        alert('Số điện thoại này đã thuộc về tài khoản khác! Mỗi SĐT chỉ được đăng ký 1 tài khoản duy nhất.');
+        return;
+      }
+      if (mssv && accounts.some(a => a.ma_tk !== user.ma_tk && a.ma_so_sv_cb && a.ma_so_sv_cb.trim().toUpperCase() === mssv)) {
+        alert('Mã số sinh viên (MSSV) này đã thuộc về tài khoản khác! Mỗi MSSV chỉ dùng duy nhất cho 1 tài khoản sinh viên.');
+        return;
+      }
+
       const acc = accounts.find(a => a.ma_tk === user.ma_tk);
       if (acc) {
         acc.ho_ten = name;
         acc.sdt = phone;
         acc.ma_so_sv_cb = mssv || null;
-        if (newPass) acc.mat_khau = newPass;
 
         DataStore.set('tai_khoans', accounts);
         DataStore.setCurrentUser(acc);
@@ -1779,10 +2252,63 @@
       updateAuthUI();
       alert('Đã cập nhật thông tin cá nhân thành công!');
     }
+
+    function openChangePasswordModal() {
+      const user = DataStore.getCurrentUser();
+      if (!user) {
+        alert('Vui lòng đăng nhập để đổi mật khẩu!');
+        openLoginModal();
+        return;
+      }
+      document.getElementById('cpOldPass').value = '';
+      document.getElementById('cpNewPass').value = '';
+      document.getElementById('cpConfirmPass').value = '';
+      document.getElementById('cpErrorMsg').innerText = '';
+      document.getElementById('changePasswordModal').classList.remove('hidden');
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('changePasswordModal').classList.add('hidden');
+    }
+
+    function handleChangePasswordSubmit(e) {
+      e.preventDefault();
+      const user = DataStore.getCurrentUser();
+      if (!user) return;
+
+      const oldPass = document.getElementById('cpOldPass').value;
+      const newPass = document.getElementById('cpNewPass').value;
+      const confirmPass = document.getElementById('cpConfirmPass').value;
+      const errEl = document.getElementById('cpErrorMsg');
+
+      const accounts = DataStore.get('tai_khoans') || [];
+      const acc = accounts.find(a => a.ma_tk === user.ma_tk);
+      if (!acc) return;
+
+      if (acc.mat_khau !== oldPass) {
+        errEl.innerText = 'Mật khẩu cũ không chính xác!';
+        return;
+      }
+      if (newPass.length < 6) {
+        errEl.innerText = 'Mật khẩu mới phải có ít nhất 6 ký tự!';
+        return;
+      }
+      if (newPass !== confirmPass) {
+        errEl.innerText = 'Mật khẩu mới nhập lại không khớp!';
+        return;
+      }
+
+      acc.mat_khau = newPass;
+      DataStore.set('tai_khoans', accounts);
+      DataStore.setCurrentUser(acc);
+      closeChangePasswordModal();
+      alert('Đổi mật khẩu thành công!');
+    }
     function showTicketDetail(maDon) {
       const orders = DataStore.get('don_dat_ves') || [];
       const o = orders.find(x => x.ma_don === maDon);
       if (!o) return;
+      const isCancelled = o.trang_thai === 'Đã hủy';
       const qrUrl = getQRCodeUrl(o.ma_qr || o.ma_don, 220);
       document.getElementById('ticketDetailContent').innerHTML = `
         <div class="bg-gradient-to-b from-[#172346] to-[#0e1738] border border-slate-600 rounded-2xl p-5 text-left space-y-3 shadow-xl">
@@ -1826,13 +2352,13 @@
           <div class="flex justify-between items-center bg-[#0e1738]/80 p-3 rounded-xl border border-slate-700/80">
             <div>
               <span class="text-slate-400 block text-[10px]">Tổng thanh toán:</span>
-              <span class="text-base font-extrabold text-emerald-400">${formatMoney(o.tong_tien)}</span>
+              <span class="text-base font-extrabold ${isCancelled ? 'text-slate-400 line-through' : 'text-emerald-400'}">${formatMoney(o.tong_tien)}</span>
             </div>
             <div class="text-right">
-              <span class="text-slate-400 block text-[10px]">Trạng thái soát vé:</span>
-              <span class="inline-flex items-center gap-1 font-bold text-xs ${o.da_soat ? 'text-blue-400' : 'text-emerald-400'}">
-                <i class="fa-solid ${o.da_soat ? 'fa-circle-check text-blue-400' : 'fa-clock text-emerald-400'}"></i>
-                ${o.da_soat ? 'Đã soát vé' + (o.thoi_gian_soat ? ' (' + o.thoi_gian_soat + ')' : '') : 'Chờ soát vé (Hợp lệ)'}
+              <span class="text-slate-400 block text-[10px]">Trạng thái vé:</span>
+              <span class="inline-flex items-center gap-1 font-bold text-xs ${isCancelled ? 'text-red-400' : (o.da_soat ? 'text-blue-400' : 'text-emerald-400')}">
+                <i class="fa-solid ${isCancelled ? 'fa-ban text-red-400' : (o.da_soat ? 'fa-circle-check text-blue-400' : 'fa-clock text-emerald-400')}"></i>
+                ${isCancelled ? 'Đã hủy' + (o.thoi_gian_huy ? ' (' + o.thoi_gian_huy + ')' : '') : (o.da_soat ? 'Đã soát vé' + (o.thoi_gian_soat ? ' (' + o.thoi_gian_soat + ')' : '') : 'Chờ soát vé (Hợp lệ)')}
               </span>
             </div>
           </div>
@@ -1840,9 +2366,10 @@
           <!-- Thông tin khách hàng & ngày đặt -->
           <div class="text-[11px] text-slate-400 space-y-0.5 px-1">
             <p><i class="fa-solid fa-user text-slate-500 mr-1"></i> Khách hàng: <span class="text-slate-300 font-medium">${o.email_khach || 'Khách đặt vé'}</span></p>
-            <p><i class="fa-solid fa-calendar-days text-slate-500 mr-1"></i> Ngày đặt vé: <span class="text-slate-300 font-mono">${o.ngay_tao || '2026-11-19'}</span></p>
+            <p><i class="fa-solid fa-calendar-days text-slate-500 mr-1"></i> Ngày đặt vé: <span class="text-slate-300 font-mono">${o.ngay_tao || ''}</span></p>
           </div>
 
+          ${!isCancelled ? `
           <!-- Mã QR Check-in -->
           <div class="pt-3 border-t border-dashed border-slate-700 text-center space-y-2">
             <div class="inline-block bg-white p-2.5 rounded-2xl shadow-lg border-2 border-amber-400/80">
@@ -1854,6 +2381,11 @@
               Vui lòng xuất trình mã QR này tại cửa phòng chiếu để nhân viên quét soát vé vào xem phim.
             </p>
           </div>
+          ` : `
+          <div class="pt-3 border-t border-dashed border-slate-700 text-center">
+            <p class="text-xs font-bold text-red-400">Vé này đã bị hủy và không còn hiệu lực sử dụng.</p>
+          </div>
+          `}
         </div>
       `;
       document.getElementById('ticketDetailModal').classList.remove('hidden');

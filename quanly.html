@@ -1020,8 +1020,8 @@
           <td class="p-3.5 font-bold text-emerald-400">${formatMoney(o.tong_tien)}</td>
           <td class="p-3.5"><span class="text-[11px] px-2 py-0.5 rounded ${o.kenh_ban === 'Online' ? 'bg-purple-500/20 text-purple-300' : 'bg-amber-500/20 text-amber-300'}">${o.kenh_ban || 'Tại quầy'}</span></td>
           <td class="p-3.5">
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${o.da_soat ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'}">
-              ${o.da_soat ? 'Đã soát vé' : o.trang_thai}
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded ${o.trang_thai === 'Đã hủy' ? 'bg-red-500/20 text-red-400' : (o.da_soat ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400')}">
+              ${o.trang_thai === 'Đã hủy' ? 'Đã hủy' : (o.da_soat ? 'Đã soát vé' : o.trang_thai)}
             </span>
           </td>
           <td class="p-3.5 text-center font-mono text-[11px] text-slate-400">${o.ma_qr ? o.ma_qr.slice(0, 16) + '...' : o.ma_don}</td>
@@ -1280,9 +1280,9 @@
         <option value="${m.ma_phim}">${m.ten_phim} (${m.thoi_luong}p - ${m.trang_thai === 'DangChieu' ? 'Đang chiếu' : 'Sắp chiếu'})</option>
       `).join('');
 
-      // Đặt ngày chiếu mặc định là ngày hôm nay
+      // Đặt ngày chiếu mặc định là ngày mai
       if (document.getElementById('suatNgayChieu')) {
-        document.getElementById('suatNgayChieu').value = '2026-11-19';
+        document.getElementById('suatNgayChieu').value = getLocalDateStr(1);
       }
 
       autoCalcSuatEndTime();
@@ -1590,12 +1590,14 @@
       const tbody = document.getElementById('adminVoucherTableBody');
       if (!tbody) return;
 
-      tbody.innerHTML = vouchers.map(v => `
+      tbody.innerHTML = vouchers.map(v => {
+        const isUnlimited = v.vo_han === true || (v.ma_code && v.ma_code.trim().toUpperCase() === 'SVTDMU10');
+        return `
         <tr class="hover:bg-slate-800/40">
           <td class="p-3 font-mono font-bold text-emerald-400 text-sm">${v.ma_code}</td>
           <td class="p-3 font-bold text-white">${v.ten_km}</td>
           <td class="p-3 font-bold text-amber-400">${v.gia_tri}%</td>
-          <td class="p-3 text-slate-300">${v.chi_sv ? 'Chỉ sinh viên TDMU (có MSSV)' : 'Mọi khách hàng'}</td>
+          <td class="p-3 text-slate-300">${v.chi_sv ? 'Chỉ sinh viên TDMU (có MSSV)' : 'Mọi khách hàng'} <span class="text-[10px] ml-1 px-1.5 py-0.5 rounded ${isUnlimited ? 'bg-blue-500/20 text-blue-300' : 'bg-slate-700 text-slate-300'}">${isUnlimited ? 'Vô hạn' : '1 lần/TK'}</span></td>
           <td class="p-3 text-center"><span class="bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded text-[10px] font-bold">Đang Áp Dụng</span></td>
           <td class="p-3 text-center">
             <div class="flex items-center justify-center gap-2">
@@ -1604,7 +1606,8 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openAddVoucherModal() {

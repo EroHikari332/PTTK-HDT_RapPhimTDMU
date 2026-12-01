@@ -3,44 +3,32 @@
                          HƯỚNG DẪN CÀI ĐẶT & SỬ DỤNG HỆ THỐNG
 ================================================================================
 
-I. CÁCH KHỞI CHẠY MÁY CHỦ WEB (LOCALHOST)
+I. TRUY CẬP TRỰC TUYẾN (HOST MIỄN PHÍ TRÊN GITHUB PAGES) & LOCALHOST
 --------------------------------------------------------------------------------
-1. Khởi chạy nhanh bằng 1 click:
+1. Địa chỉ Website Online (Chạy trực tiếp trên Internet - Không cần bật máy):
+   * Trang Khách hàng (Trang chủ đặt vé):  https://erohikari332.github.io/PTTK-HDT_RapPhimTDMU/
+   * Trang Nhân viên (Bán vé & Soát vé QR): https://erohikari332.github.io/PTTK-HDT_RapPhimTDMU/nhanvien.html
+   * Trang Quản lý (Quản trị hệ thống):    https://erohikari332.github.io/PTTK-HDT_RapPhimTDMU/quanly.html
+
+2. Chạy Offline trên máy cá nhân (Localhost):
    - Nhấp đúp chuột vào file: CHAY_WEB_LOCALHOST.bat
-   - Hệ thống sẽ tự động khởi động server và mở trình duyệt web.
-
-2. Hoặc khởi chạy thủ công bằng lệnh (Command Prompt / PowerShell):
-   - Mở cmd/terminal tại thư mục dự án và chạy:
-       node server.js
-   - Server sẽ chạy tại cổng 3000.
-
-3. Các đường link truy cập hệ thống:
-   * Trang Khách hàng (Trang chủ đặt vé):  http://localhost:3000/index.html
-   * Trang Nhân viên (Bán vé & Soát vé QR): http://localhost:3000/nhanvien.html
-   * Trang Quản lý (Quản trị hệ thống):    http://localhost:3000/quanly.html
+   - Hoặc mở terminal tại thư mục dự án và chạy: node server.js
+   - Truy cập: http://localhost:3000/index.html
 
 
 II. DANH SÁCH TÀI KHOẢN MẪU (MẬT KHẨU CHUNG: 123456)
 --------------------------------------------------------------------------------
-(Ghi chú: Mục tài khoản mẫu này đã được chuyển ra tài liệu hướng dẫn để giao diện 
- đăng nhập gọn gàng, bảo mật và thực tế hơn)
-
 1. TÀI KHOẢN KHÁCH HÀNG (SINH VIÊN TDMU):
    - Email:       khachhang@tdmu.edu.vn
    - Mật khẩu:    123456
+   - SĐT:         0912345678
    - Họ tên:      Nguyễn Mạnh Dũng (SV)
    - MSSV:        2424802010310
-   - Quyền hạn:   Xem phim, đặt vé online, mua bắp nước, áp dụng mã ưu đãi Sinh viên
-                  (mã có MSSV), thanh toán chuyển khoản VietQR, quản lý Vé của tôi.
 
 2. TÀI KHOẢN NHÂN VIÊN BÁN VÉ & SOÁT VÉ:
    - Email:       banve@tdmu.edu.vn
    - Mật khẩu:    123456
-   - Họ tên:      Phạm Minh Phúc
-   - Chức vụ:     NV Bán vé & Soát vé (Mã NV: NV001)
-   - Đường dẫn:   http://localhost:3000/nhanvien.html
-   - Quyền hạn:   Bán vé tại quầy, áp dụng mã khuyến mãi, in hóa đơn vé xem phim,
-                  tra cứu/hủy vé theo yêu cầu khách, quét camera/ảnh soát mã QR vé.
+   - Họ tên:      Phạm Minh Phúc (Mã NV: NV001)
 
 3. TÀI KHOẢN NHÂN VIÊN SOÁT VÉ PHÒNG CHIẾU:
    - Email:       soatve@tdmu.edu.vn
@@ -51,59 +39,38 @@ II. DANH SÁCH TÀI KHOẢN MẪU (MẬT KHẨU CHUNG: 123456)
    - Email:       admin@tdmu.edu.vn
    - Mật khẩu:    123456
    - Họ tên:      Trần Ngọc Vĩnh Phong (Mã QL: QL001)
-   - Đường dẫn:   http://localhost:3000/quanly.html
-   - Quyền hạn:   Toàn quyền hệ thống: Dashboard doanh thu, quản lý danh mục phim,
-                  suất chiếu, phòng chiếu & ghế, bảng giá & combo, chính sách mã
-                  khuyến mãi, quản lý nhân viên và tài khoản người dùng.
 
 
-III. QUY TẮC & TÍNH NĂNG MÃ KHUYẾN MÃI 
+III. CÁC QUY TẮC NGHIỆP VỤ CHÍNH ĐÃ CẬP NHẬT
 --------------------------------------------------------------------------------
-1. QUY TẮC MỖI MÃ GIẢM GIÁ MỖI TÀI KHOẢN CHỈ ĐƯỢC DÙNG 1 LẦN:
-   - Khi áp dụng mã khuyến mãi trên trang đặt vé online, khách hàng cần đăng nhập.
-   - Hệ thống tự động kiểm tra lịch sử đặt vé và nhật ký sử dụng mã của tài khoản.
-   - Nếu tài khoản đã sử dụng mã này trong đơn hàng trước đó, hệ thống sẽ từ chối
-     và thông báo: "✗ Tài khoản của bạn đã sử dụng mã này rồi! Mỗi tài khoản chỉ
-     được dùng 1 lần."
-   - Trường hợp đơn hàng bị hủy, quyền sử dụng mã có thể được hoàn lại.
+1. TÀI KHOẢN & BẢO MẬT:
+   - Số điện thoại duy nhất: Mỗi số điện thoại chỉ được đăng ký và liên kết với
+     1 tài khoản duy nhất.
+   - MSSV duy nhất: Mỗi Mã số sinh viên (MSSV) chỉ được dùng duy nhất cho 1 tài
+     khoản sinh viên.
+   - Đổi mật khẩu riêng: Mở form Đổi mật khẩu riêng biệt (trong menu tài khoản
+     hoặc trong Thông tin cá nhân), bắt buộc nhập đúng Mật khẩu cũ trước khi đặt
+     mật khẩu mới.
+   - Quên mật khẩu: Tại form Đăng nhập, bấm "Quên mật khẩu?", nhập đúng Email và
+     Số điện thoại đã đăng ký để xác minh và đặt lại mật khẩu mới.
 
-2. ĐỐI TƯỢNG ÁP DỤNG MÃ:
-   - Mã dành cho sinh viên (Chỉ sinh viên TDMU có MSSV, ví dụ: SVTDMU10): Chỉ các
-     tài khoản có thông tin MSSV mới áp dụng được.
-   - Mã dành cho mọi khách hàng (Ví dụ: ABCD): Tất cả các tài khoản đều áp dụng
-     được (mỗi tài khoản tối đa 1 lần).
+2. MÃ KHUYẾN MÃI:
+   - Mã SVTDMU10 (Giảm 10%): Được sử dụng VÔ HẠN số lần cho các tài khoản sinh
+     viên (có MSSV hợp lệ).
+   - Các mã khuyến mãi khác do Quản lý tạo thêm: Mỗi tài khoản chỉ được sử dụng
+     tối đa 1 lần.
 
-3. MỨC GIẢM LINH HOẠT THEO PHẦN TRĂM:
-   - Mã giảm giá tính đúng theo tỷ lệ % thiết lập trong trang Quản lý (10%, 20%,
-     50%, 100%...).
+3. CHỨC NĂNG GIỮ GHẾ 10 PHÚT:
+   - Khi chọn ghế, hệ thống giữ ghế trong 10 phút kèm đồng hồ đếm ngược (10:00).
+   - Người khác (hoặc tab/quầy nhân viên khác) vào xem suất chiếu đó sẽ thấy ghế
+     ở trạng thái "Đang giữ (10p)" và không thể chọn đè lên ghế này.
+   - Sau 10 phút nếu không thanh toán, ghế sẽ tự động được nhả ra để người khác
+     có thể đặt.
 
-
-IV. HƯỚNG DẪN CÁC LUỒNG SỬ DỤNG CHÍNH
---------------------------------------------------------------------------------
-1. LUỒNG KHÁCH HÀNG ĐẶT VÉ ONLINE:
-   - Bước 1: Mở trang chủ (index.html), duyệt danh sách phim đang chiếu hoặc sắp chiếu.
-   - Bước 2: Bấm "Đặt vé" tại phim mong muốn, chọn ngày chiếu và suất chiếu.
-   - Bước 3: Chọn vị trí ghế ngồi (ghế A-B là ghế thường 60.000đ, C-D-E là ghế VIP
-             90.000đ).
-   - Bước 4: Tùy chọn mua thêm combo bắp nước.
-   - Bước 5: Nhập mã khuyến mãi vào ô "Mã Khuyến Mãi" rồi nhấn Enter hoặc bấm "Áp dụng".
-   - Bước 6: Bấm "Tiếp tục thanh toán Online" -> Quét mã VietQR chuyển khoản ngân hàng.
-   - Bước 7: Bấm "Xác nhận đã chuyển khoản" -> Nhận vé xem phim có mã QR độc nhất.
-   - Khách có thể xem lại toàn bộ vé đã đặt tại menu "Vé của tôi".
-
-2. LUỒNG NHÂN VIÊN TẠI QUẦY (nhanvien.html):
-   - Tab 1 "Bán vé tại quầy": Chọn suất chiếu, chọn ghế, chọn bắp nước, áp dụng mã
-     khuyến mãi, chọn phương thức (Tiền mặt / VietQR), bấm "Hoàn tất & In vé".
-   - Tab 2 "Tra cứu & Đổi vé": Tìm kiếm vé theo mã đơn hoặc tên phim, in lại vé, hủy vé.
-   - Tab 3 "Soát vé QR": Bật camera quét mã QR trên điện thoại khách hàng hoặc tải
-     ảnh mã QR lên để kiểm tra tính hợp lệ và check-in vào phòng chiếu.
-
-3. LUỒNG QUẢN LÝ (quanly.html):
-   - Bảng điều khiển (Dashboard): Biểu đồ doanh thu, số vé bán, doanh thu online/quầy.
-   - Quản lý phim: Thêm phim mới, upload trailer youtube, poster, cập nhật trạng thái.
-   - Quản lý suất chiếu: Xếp lịch chiếu theo ngày, giờ bắt đầu, phòng chiếu.
-   - Quản lý phòng chiếu: Giám sát sơ đồ 40 ghế theo từng phòng.
-   - Giá vé & Combo & Khuyến mãi: Tạo mã khuyến mãi mới (Code, % giảm, phân loại đối
-     tượng SV hoặc mọi khách hàng), quản lý giá combo bắp nước.
-   - Quản lý nhân sự: Cấp tài khoản nhân viên, xem danh sách khách hàng.
+4. QUY ĐỊNH HỦY VÉ:
+   - Chỉ Khách hàng mới có quyền tự hủy vé của mình trong mục "Vé của tôi"
+     (đã xóa chức năng hủy vé ở phân hệ Nhân viên).
+   - Ràng buộc 5 tiếng: Khách hàng chỉ được phép hủy vé trước giờ phim chiếu
+     ít nhất 5 tiếng (và vé chưa soát QR). Khi hủy thành công, ghế đã đặt sẽ
+     tự động được mở bán lại.
 ================================================================================
